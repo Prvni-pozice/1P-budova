@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { TYPES, area, levelBase, roofY, ridgeY, blockHeight } from './spec.js'
 import { FURN, fitoutAll } from './fitout.js'
 import { sharedMat, floorMat } from './textures.js'
+import { buildYard, buildGround } from './yard.js'
 
 const deg = (d) => (d * Math.PI) / 180
 
@@ -144,8 +145,11 @@ export function openingsFor(S, side) {
         out.push({ x0: b.x0 + 0.35, x1: b.x1 - 0.35, v0: base + 0.9, v1: base + 2.4 })
       }
     } else if (b.type === 'plant') {
-      out.push({ x0: cx - 1.9, x1: cx - 0.4, v0: 2.2, v1: 3.7 })                 // žaluzie sání
-      out.push({ x0: cx + 0.4, x1: cx + 1.9, v0: 2.2, v1: 3.7 })                 // žaluzie výfuk
+      // Žaluzie musí zůstat POD stropem svého podlaží — pevných 2,2–3,7 m
+      // prorazilo strop, jakmile strojovna sedla do přízemí (varianta E).
+      const lv = base + 1.5
+      out.push({ x0: cx - 1.9, x1: cx - 0.4, v0: lv, v1: lv + 1.2 })             // žaluzie sání
+      out.push({ x0: cx + 0.4, x1: cx + 1.9, v0: lv, v1: lv + 1.2 })             // žaluzie výfuk
     } else if (b.type === 'wet' || b.type === 'storage' || b.type === 'circ') {
       continue                                                                    // bez oken
     } else {
@@ -156,6 +160,12 @@ export function openingsFor(S, side) {
       }
     }
   }
+  // Otvory, které se z typu provozu odvodit nedají — dokovací vrata skladu,
+  // úniková dveře, žaluzie. Sklad okna nemá, ale vrata ano (varianta E).
+  for (const o of S.openings ?? []) {
+    if (o.side === side) out.push({ x0: o.x0, x1: o.x1, v0: o.v0, v1: o.v1 })
+  }
+
   // otvor nesmí prorazit okap a dva otvory se nesmí překrýt (rozbilo by to triangulaci)
   // vstupy a vrata (v0 = 0) mají přednost — při kolizi ustoupí okno, ne dveře
   const clean = out.filter((h) => h.v1 <= S.eaves - 0.15 && h.x1 - h.x0 > 0.3)
@@ -597,11 +607,9 @@ export function buildAll(spec, mep) {
   const mepByService = {}
 
   // --- terén ---
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), sharedMat('grass'))
-  ground.rotation.x = -Math.PI / 2
-  ground.position.set(S.length / 2, -0.02, S.depth / 2)
-  ground.receiveShadow = true
-  groups.ground.add(ground)
+  // Když má varianta zapuštěný dvůr, trávník se kolem něj rozpadne na
+  // dlaždice — celistvá rovina by manipulační plochu pod sebou zakryla.
+  buildGround(S, groups.ground, sharedMat('grass'))
 
   // musí vzniknout dřív než stropy — prostupy nad schodišti se berou odsud
   const fit = fitoutAll(S)
@@ -637,11 +645,13 @@ export function buildAll(spec, mep) {
       northHoles.map((h) => ({ u0: h.x0, u1: h.x1, v0: h.v0, v1: h.v1 })), t),
     0, S.depth - t / 2, 1, 0, [0, 0, 1])
 
-  // Západní štít etapy 1 — DOČASNÝ, demontovatelný (jiný odstín)
+  // Západní štít. U variant s etapou 2 je DOČASNÝ a demontovatelný (jiný
+  // odstín); tam, kde se dál nestaví (varianta E), je to normální plášť.
+  const temporary = S.length > S.stage1
   const tempMat = new THREE.MeshStandardMaterial({ color: 0x484d54, roughness: 0.9, side: THREE.DoubleSide })
-  addWall('západ (dočasný štít)',
+  addWall(temporary ? 'západ (dočasný štít)' : 'západní štít',
     wallGeom([[0, 0], [S.depth, 0], [S.depth, S.eaves], [S.depth / 2, ridge], [0, S.eaves]], [], t),
-    S.stage1 - t / 2, S.depth, 0, -1, [1, 0, 0], tempMat)
+    S.stage1 - t / 2, S.depth, 0, -1, [1, 0, 0], temporary ? tempMat : shellMat)
 
   // Východní průčelí — schválený návrh: prosklení jen PO OKAP, štítový
   // trojúhelník v antracitovém panelu (šikmé zasklení je drahé a špinavé),
@@ -912,7 +922,9 @@ export function buildAll(spec, mep) {
   // --- sloupy mezipater (statika: fitness a sklad nesou 5+ kN/m²) ---
   const colMat2 = new THREE.MeshStandardMaterial({ color: 0x5a6169, roughness: 0.5, metalness: 0.5 })
   colMat2.userData.shared = true
-  for (const [cx2, cz2] of [[7, 4], [7, 9], [14, 4], [14, 8], [15.4, 15.1], [18.6, 15.1], [23.3, 6.05], [26.9, 6.05]]) {
+  const MID_COLS = S.midColumns
+    ?? [[7, 4], [7, 9], [14, 4], [14, 8], [15.4, 15.1], [18.6, 15.1], [23.3, 6.05], [26.9, 6.05]]
+  for (const [cx2, cz2] of MID_COLS) {
     const c = new THREE.Mesh(new THREE.BoxGeometry(0.2, S.clearGF, 0.2), colMat2)
     c.position.set(cx2, S.clearGF / 2, cz2)
     c.castShadow = true
@@ -1042,8 +1054,12 @@ export function buildAll(spec, mep) {
   // Řada stání z −6,5 m: tři běžná, dvě bezbariérová (3,5 m) nejblíž vstupu,
   // dvě běžná — a pak MEZERA: pruh x 21–28,5 zůstává volný jako vjezd
   // k vratům dílny. Zbylá stání jsou na ploše etapy 2 (do její stavby).
+  // Varianta E si areál (pozemek, zapuštěný dvůr, doky, rampu) kreslí sama
+  // v yard.js — venkovní část tam není kulisa, ale půlka zadání.
+  const hasYard = !!S.site?.parcel
+  if (hasYard) buildYard(S, groups, siteMat)
   const park = S.site ?? { parkRow: -6.5, bays: [] }
-  for (const b of park.bays) {
+  if (!hasYard) for (const b of park.bays) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.bf ? 0.05 : 0.04, 5.0),
       b.bf ? siteMat(0x2f6fa8) : asphalt)
     m.position.set(b.x, b.bf ? 0.03 : 0.02, park.parkRow)
@@ -1190,18 +1206,20 @@ export function buildAll(spec, mep) {
     walls.push(sign)
   }
 
-  const bins = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.25, 1.1), siteMat(0x5a6169))
-  bins.position.set(6.6, 0.63, -1.6)
-  bins.castShadow = true
-  groups.site.add(bins)                                // odpad — vynáší se hlavním vchodem
+  if (!hasYard) {
+    const bins = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.25, 1.1), siteMat(0x5a6169))
+    bins.position.set(6.6, 0.63, -1.6)
+    bins.castShadow = true
+    groups.site.add(bins)                              // odpad — vynáší se hlavním vchodem
 
-  const retention = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.1, 3.0), siteMat(0x3f6f8f, 0.5))
-  retention.position.set(34, 0.05, -5.0)
-  groups.site.add(retention)                           // retence dešťovky na celých 1 008 m²
-  // lapol je podzemní — ve vjezdu je jen pojezdový poklop
-  const lapol = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.05, 16), siteMat(0x6a6a55))
-  lapol.position.set(25.0, 0.03, -3.0)
-  groups.site.add(lapol)                               // odlučovač ropných látek od dílny
+    const retention = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.1, 3.0), siteMat(0x3f6f8f, 0.5))
+    retention.position.set(34, 0.05, -5.0)
+    groups.site.add(retention)                         // retence dešťovky na celých 1 008 m²
+    // lapol je podzemní — ve vjezdu je jen pojezdový poklop
+    const lapol = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.05, 16), siteMat(0x6a6a55))
+    lapol.position.set(25.0, 0.03, -3.0)
+    groups.site.add(lapol)                             // odlučovač ropných látek od dílny
+  }
 
   // --- ekonomika: sloupce výnosnosti nad bloky + bilance nad východní fasádou ---
   if (S.economy) {
@@ -1249,7 +1267,10 @@ export function buildAll(spec, mep) {
   }
 
   // --- etapa 2 jako obrys ---
+  // Varianta E etapu 2 nemá (length === stage1) — nulově široký kvádr
+  // by byl degenerovaná geometrie.
   const s2w = S.length - S.stage1
+  if (s2w > 0.1) {
   const box = new THREE.Mesh(
     new THREE.BoxGeometry(s2w, S.eaves, S.depth),
     new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.07, depthWrite: false }),
@@ -1264,6 +1285,7 @@ export function buildAll(spec, mep) {
   const s2label = labelSprite('Etapa 2', `${(s2w * S.depth).toFixed(0)} m²`)
   s2label.position.set(S.stage1 + s2w / 2, S.eaves * 0.7, S.depth / 2)
   groups.stage2.add(s2label)
+  }
 
   return { root, groups, walls, blockMeshes, mepByService, pv, fit }
 }

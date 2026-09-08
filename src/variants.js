@@ -7,6 +7,7 @@ import { SPEC } from './spec.js'
 import { SPEC_BYTY } from './spec-byty.js'
 import { SPEC_NUDLE } from './spec-nudle.js'
 import { SPEC_VESNICE } from './spec-vesnice.js'
+import { SPEC_SKLAD } from './spec-sklad.js'
 
 export const VARIANTS = [
   {
@@ -36,6 +37,13 @@ export const VARIANTS = [
     short: 'D',
     sub: 'Kontejnerové buňky kolem návsi; etapa 1 naplno, 2 a 3 naznačené',
     spec: SPEC_VESNICE,
+  },
+  {
+    id: 'sklad',
+    label: 'E — sklad + kanceláře',
+    short: 'E',
+    sub: 'Kanceláře ve 2 podlažích na východě, zbytek sklad; budova na pozemku',
+    spec: SPEC_SKLAD,
   },
 ]
 

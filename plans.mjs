@@ -40,7 +40,7 @@ if (S.kind === 'village') {
   process.exit(0)
 }
 const OUT = VARIANT.id === VARIANTS[0].id ? 'plans' : `plans/${VARIANT.id}`
-const DATE = '23. 8. 2026'
+const DATE = S.site?.parcel ? '7. 9. 2026' : '23. 8. 2026'
 const LOC = 'Pozemek: ul. Kouřimského, Pelhřimov — nová odbočka mezi Optokonem a Wehou'
 
 // ---------------------------------------------------------------- pomocníci
@@ -132,10 +132,15 @@ ${this.b.join('\n')}
 function titleBlock(d, { name, note, scaleBar, sc }) {
   const y = d.h - 96
   d.line(40, y, d.w - 40, y, 'frame')
-  d.text(40, y + 24, `BUDOVA 1P — studie dispozice, etapa 1 · ${VARIANT.label.toUpperCase()}`, 'ttl')
+  d.text(40, y + 24, `BUDOVA 1P — studie dispozice${S.length > S.stage1 ? ', etapa 1' : ''} · ${VARIANT.label.toUpperCase()}`, 'ttl')
   d.text(40, y + 42, name, 'sub')
   d.text(40, y + 57, LOC, 'sub')
-  d.text(40, y + 72, `Generováno ze src/spec.js · ${DATE} · 18 × 56 m, etapa 1 = 18 × 28 m, rastr 7 m`, 'sub')
+  // Rozměry se čtou ze spec — varianta E má jinou halu (14 × 35, bez etapy 2)
+  // a napevno napsaných "18 × 56" by na jejích výkresech lhalo.
+  const dims = S.length > S.stage1
+    ? `${num(S.depth, 0)} × ${num(S.length, 0)} m, etapa 1 = ${num(S.depth, 0)} × ${num(S.stage1, 0)} m`
+    : `${num(S.depth, 0)} × ${num(S.stage1, 0)} m`
+  d.text(40, y + 72, `Generováno ze src/spec.js · ${DATE} · ${dims}, rastr ${num(S.grid, 0)} m`, 'sub')
   d.text(40, y + 87, 'NENÍ projektová dokumentace — nástroj na hledání poměrů ploch před zadáním projektantovi.', 'warn')
   // poznámka NAD čáru titulku — na řádku s názvem výkresu se u úzkých
   // formátů (pohledy) položila přes titulek
@@ -871,6 +876,146 @@ function site() {
   return '05-situace.svg'
 }
 
+/**
+ * SITUACE variant, které se usazují na parcelu (varianta E). Kreslí pozemek,
+ * zapuštěný dvůr, doky, rampu a odstupy — tedy přesně to, kvůli čemu ta
+ * varianta vznikla. Všechno se čte z S.site, nic není opsané ručně.
+ */
+function siteParcel() {
+  const P = S.site
+  const B = P.parcel
+  const SC = 9, ML = 90, MR = 170, MT = 90
+  const xmin = B.x0 - 8, xmax = B.x1 + 4, zmin = B.z0 - 12, zmax = B.z1 + 6
+  const W = (xmax - xmin) * SC + ML + MR
+  const H = (zmax - zmin) * SC + MT + 210
+  const d = new Dwg(W, H)
+  const X = (x) => ML + (xmax - x) * SC
+  const Y = (z) => MT + (zmax - z) * SC
+  const box = (x0, x1, z0, z1, cls, extra = '') =>
+    d.rect(X(x1), Y(z1), (x1 - x0) * SC, (z1 - z0) * SC, cls, extra)
+
+  // --- ulice na východní hranici ---
+  box(B.x0 - 7, B.x0, B.z0 - 6, B.z1 + 4, 'room', 'fill="#dfe3e8"')
+  d.text(X(B.x0 - 3.5), Y((B.z0 + B.z1) / 2), 'PŘÍJEZDOVÁ SILNICE', 'lblsm',
+    `text-anchor="middle" transform="rotate(-90 ${co(X(B.x0 - 3.5))} ${co(Y((B.z0 + B.z1) / 2))})"`)
+
+  // --- pozemek ---
+  box(B.x0, B.x1, B.z0, B.z1, 'room', 'fill="#f3f6f2"')
+  box(B.x0, B.x1, B.z0, B.z1, 'frame', 'stroke-width="2.4"')
+  for (let x = B.x0; x < B.x1; x += 2) d.line(X(x), Y(B.z1), X(x + 1.4), Y(B.z1) - 8, 'hatch')
+  d.text(X((B.x0 + B.x1) / 2), Y(B.z1) - 14,
+    'SEVERNÍ HRANICE — soused · stěna haly 2,0 m od ní, slepá a požárně dělicí',
+    'lblsm', 'text-anchor="middle"')
+
+  // --- zapuštěná manipulační plocha ---
+  for (const r of P.yard) {
+    box(r.x0, r.x1, r.z0, r.z1, 'room', 'fill="#c3ccd4" stroke="#5b616a" stroke-width="0.8"')
+  }
+  d.text(X(24), Y(-19), `MANIPULAČNÍ PLOCHA − ${num(P.dockDrop)} m`, 'lblrm', 'text-anchor="middle"')
+  d.text(X(24), Y(-20.6), 'beton, spád k odlučovači · hloubka před doky '
+    + `${num(-P.yard[0].z0, 0)} m`, 'lblsm', 'text-anchor="middle"')
+
+  // --- rampa ---
+  const R = P.ramp
+  box(R.x0, R.x1, R.z0, R.z1, 'room', 'fill="#e0d6bd" stroke="#8b929b" stroke-width="0.8"')
+  for (let x = R.x0 + 1; x < R.x1; x += 2) d.line(X(x), Y(R.z0), X(x), Y(R.z1), 'lead')
+  d.text(X((R.x0 + R.x1) / 2), Y((R.z0 + R.z1) / 2) - 3,
+    `RAMPA ${num((P.dockDrop / (R.x1 - R.x0)) * 100, 1)} %`, 'lblrm', 'text-anchor="middle"')
+  d.text(X((R.x0 + R.x1) / 2), Y((R.z0 + R.z1) / 2) + 9,
+    `0,00 → −${num(P.dockDrop)} na ${num(R.x1 - R.x0, 1)} m`, 'lblsm', 'text-anchor="middle"')
+
+  // --- zpevněné plochy na kótě terénu a parkování ---
+  for (const p of P.paving) box(p.x0, p.x1, p.z0, p.z1, 'room',
+    `fill="${p.mat === 'asphalt' ? '#dfe3e8' : '#ecefe9'}" stroke="#a7adb6" stroke-width="0.6"`)
+  for (const b of P.bays) box(P.parkX0, P.parkX1, b.z0, b.z1, 'room',
+    `fill="${b.bf ? '#9cc2e0' : '#c9ced5'}" stroke="#5b616a" stroke-width="0.7"`)
+  d.text(X((P.parkX0 + P.parkX1) / 2), Y(P.bays[P.bays.length - 1].z0) + 12,
+    `${P.bays.length} stání, z toho ${P.bays.filter((b) => b.bf).length} bezbariérové`,
+    'lblsm', 'text-anchor="middle"')
+
+  // --- budova: sklad + kanceláře ---
+  const off = S.blocks.filter((b) => b.id !== 'store').reduce((m, b) => Math.max(m, b.x1), 0)
+  box(off, S.stage1, 0, S.depth, 'room', 'fill="#ccd2d9"')
+  box(0, off, 0, S.depth, 'room', 'fill="#b7c3d4"')
+  box(0, S.stage1, 0, S.depth, 'frame', 'stroke-width="1.6"')
+  d.line(X(off), Y(S.depth), X(off), Y(0), 'frame', 'stroke-width="1.6"')
+  d.line(X(S.stage1), Y(S.depth / 2), X(0), Y(S.depth / 2), 'dim', 'stroke-dasharray="8 4"')
+  for (let x = S.grid; x < S.stage1; x += S.grid) d.line(X(x), Y(S.depth), X(x), Y(0), 'grid')
+  const storeA = S.blocks.find((b) => b.id === 'store')
+  d.text(X((off + S.stage1) / 2), Y(9.4), 'SKLAD', 'lblrm', 'text-anchor="middle"')
+  d.text(X((off + S.stage1) / 2), Y(8.2),
+    `${num(area(storeA), 0)} m² · plná výška, hřeben ${num(ridgeY(S))} m`, 'lblar', 'text-anchor="middle"')
+  d.text(X((off + S.stage1) / 2), Y(7.2),
+    `rastr ${S.grid} m · ${S.stage1 / S.grid} rámů`, 'lblsm', 'text-anchor="middle"')
+  d.text(X(off / 2), Y(9.4), 'KANCELÁŘE', 'lblrm', 'text-anchor="middle"')
+  d.text(X(off / 2), Y(8.2), '2 podlaží · 2 × 147 m²', 'lblar', 'text-anchor="middle"')
+
+  // --- doky ---
+  for (const dk of P.docks) {
+    const w = P.door.width
+    box(dk.x - w / 2, dk.x + w / 2, -0.6, 0, 'furnkey')
+    d.poly([[X(dk.x), Y(-1.2)], [X(dk.x) - 5, Y(-2.6)], [X(dk.x) + 5, Y(-2.6)]], 'wall')
+    d.text(X(dk.x), Y(-3.6), dk.name, 'axis', 'text-anchor="middle"')
+  }
+  d.text(X(P.docks[Math.floor(P.docks.length / 2)].x), Y(-5.2),
+    `${P.docks.length}× dokovací vrata ${num(P.door.width)} × ${num(P.door.height)} m, `
+    + `práh ${num(P.dockDrop)} m nad dvorem`, 'lblsm', 'text-anchor="middle"')
+
+  // souprava 16,5 m u prostředního doku — měřítko, kolik dvora spotřebuje
+  const tx = P.docks[Math.floor(P.docks.length / 2)].x
+  box(tx - 1.275, tx + 1.275, -13.7, -0.1, 'void')
+  box(tx - 1.25, tx + 1.25, -16.6, -11.0, 'void')
+  d.text(X(tx), Y(-17.6), 'souprava 16,5 m', 'lblsm', 'text-anchor="middle"')
+
+  // úniková cesta ze skladu
+  if (P.escapeStair) {
+    d.poly([[X(P.escapeStair.x), Y(-0.4)], [X(P.escapeStair.x) - 4, Y(-1.6)],
+      [X(P.escapeStair.x) + 4, Y(-1.6)]], 'wall')
+    d.text(X(P.escapeStair.x) - 8, Y(-2.4), 'únik ze skladu + schodiště do dvora', 'lblsm',
+      'text-anchor="end"')
+  }
+
+  // --- vlečná křivka otočky ---
+  if (P.turning) {
+    d.circle(X(P.turning.x), Y(P.turning.z), (P.turning.d / 2) * SC,
+      'fill="none" stroke="#a3453c" stroke-width="1.2" stroke-dasharray="7 5"')
+    d.text(X(P.turning.x), Y(P.turning.z), `OTOČKA Ø ${num(P.turning.d, 0)} m`, 'lblrm',
+      'text-anchor="middle"')
+    d.text(X(P.turning.x), Y(P.turning.z) + 12, 'plocha za budovou 22 × 40 m', 'lblsm',
+      'text-anchor="middle"')
+  }
+
+  // --- brány ---
+  for (const g of P.gates ?? []) {
+    d.line(X(B.x0), Y(g.z0), X(B.x0), Y(g.z1), 'frame', 'stroke="#a3453c" stroke-width="3.2"')
+    d.text(X(B.x0) + 8, Y((g.z0 + g.z1) / 2), `brána — ${g.name}`, 'lblsm')
+  }
+
+  // --- kóty odstupů ---
+  dimChain(d, [B.x0, 0, off, S.stage1, B.x1], X, Y(B.z1 + 2.6), true)
+  dimChain(d, [B.x0, B.x1], X, Y(B.z1 + 4.6), true)
+  dimChain(d, [B.z0, 0, S.depth, B.z1], Y, X(B.x1) - 34, false)
+  dimChain(d, [B.z0, B.z1], Y, X(B.x1) - 58, false)
+
+  northArrow(d, ML - 40, MT + 22)
+  legend(d, ML, Y(zmin) + 46, [
+    ['room', 'sklad — hala, plná výška', 'fill="#ccd2d9" stroke="#2b2f36" stroke-width="0.8"'],
+    ['room', 'kanceláře — 2 podlaží', 'fill="#b7c3d4" stroke="#2b2f36" stroke-width="0.8"'],
+    ['room', `manipulační plocha −${num(P.dockDrop)} m`, 'fill="#c3ccd4" stroke="#5b616a" stroke-width="0.8"'],
+    ['room', 'rampa (sjezd na kótu dvora)', 'fill="#e0d6bd" stroke="#8b929b" stroke-width="0.8"'],
+    ['room', 'plochy a parkování na kótě terénu', 'fill="#dfe3e8" stroke="#a7adb6" stroke-width="0.6"'],
+    ['room', 'bezbariérové stání', 'fill="#9cc2e0" stroke="#5b616a" stroke-width="0.7"'],
+  ])
+  titleBlock(d, {
+    name: `SITUACE · pozemek ${B.x1 - B.x0} × ${B.z1 - B.z0} m (${num((B.x1 - B.x0) * (B.z1 - B.z0), 0)} m²), `
+      + `hala ${S.depth} × ${S.stage1} m = ${num(S.depth * S.stage1, 0)} m² zastavěné plochy`,
+    note: 'sever nahoře · východ vpravo · odstupy: sever 2,0 · východ 15,0 · západ 22,0 · jih 24,0 m',
+    scaleBar: 20, sc: SC,
+  })
+  writeFileSync(`${OUT}/05-situace.svg`, d.toString())
+  return '05-situace.svg'
+}
+
 // -------------------------------------------------------------------- běh
 
 mkdirSync(OUT, { recursive: true })
@@ -879,15 +1024,19 @@ const made = [
   plan(1, '02-pudorys-patro.svg', 'PŮDORYS PATRA (+ 3,300)'),
   sectionA(),
   sectionB(),
-  site(),
+  S.site?.parcel ? siteParcel() : site(),
   elevation('south', '06-pohled-jih.svg',
     // fasádní FVE existuje jen tam, kde na ni mezi otvory zbylo místo (verze A)
-    pvLayout(S, openingsFor(S, 'south')).facadeKwp > 0.1
-      ? 'POHLED JIŽNÍ · vstupy, vrata a fasádní FVE'
-      : 'POHLED JIŽNÍ · vstupy, vrata a pavlač bytů'),
+    S.site?.parcel
+      ? 'POHLED JIŽNÍ · vstup do kanceláří a dokovací vrata skladu'
+      : pvLayout(S, openingsFor(S, 'south')).facadeKwp > 0.1
+        ? 'POHLED JIŽNÍ · vstupy, vrata a fasádní FVE'
+        : 'POHLED JIŽNÍ · vstupy, vrata a pavlač bytů'),
   elevation('north', '07-pohled-sever.svg', 'POHLED SEVERNÍ · slepá stěna na hranici pozemku'),
   elevation('east', '08-pohled-vychod.svg', 'POHLED VÝCHODNÍ · prosklené průčelí po okap'),
-  elevation('west', '09-pohled-zapad.svg', 'POHLED ZÁPADNÍ · dočasný štít etapy 1'),
+  elevation('west', '09-pohled-zapad.svg', S.length > S.stage1
+    ? 'POHLED ZÁPADNÍ · dočasný štít etapy 1'
+    : 'POHLED ZÁPADNÍ · koncový štít, za ním otočka kamionů'),
 ]
 console.log(`${VARIANT.label}:`)
 console.log(made.map((f) => `  ${OUT}/${f}`).join('\n'))

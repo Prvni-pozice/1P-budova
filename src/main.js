@@ -698,7 +698,9 @@ function syncVariantUI() {
   $('variant-sub').textContent = variant.sub
   $('head-sub').textContent = spec.kind === 'village'
     ? `Pozemek 2360/110 · ${spec.stage1} × ${spec.depth} m · kontejnerové buňky`
-    : 'Etapa 1 · 18 × 28 m · okap 6 m'
+    : spec.site?.parcel
+      ? `Pozemek 2360/110 · hala ${spec.depth} × ${spec.stage1} m · okap ${spec.eaves} m`
+      : `Etapa 1 · ${spec.depth} × ${spec.stage1} m · okap ${spec.eaves} m`
   $('ly-stage2-label').textContent = spec.kind === 'village'
     ? 'Etapy 2–3 (obrys)' : 'Etapa 2 (obrys)'
 }

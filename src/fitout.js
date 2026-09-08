@@ -1017,6 +1017,196 @@ const LAYOUTS = {
     row('basin', 2.15, 1.7, 2, 0.8, { along: 'v', rot: 90 })
     return items
   },
+
+  // ==================================================================
+  // VARIANTA E — sklad s kancelářemi. Kanceláře jsou v úzkém dvoupodlažním
+  // bloku 10,5 × 14 m na východním konci, zbytek haly je jeden sklad.
+  // Pás x 0–7 je u světla, pás x 7–10,5 je servisní (strojovna, schodiště,
+  // sanita) a zároveň dělá požární předěl ke skladu.
+  // ==================================================================
+
+  // Zádveří a recepce 6,3 × 6,5. Vstup uprostřed jižní fasády (portál 1P).
+  // Průchod drží ZÁPADNÍ pruh (x 4,5–6,3): tudy se jde ke schodišti
+  // (openPair do haly) i dveřmi do denní místnosti. Nábytek proto stojí
+  // u východního štítu, ne uprostřed.
+  'sk-vstup': (S, b) => {
+    const { items, put, seat } = maker(S, b)
+    put('glazed', 3.15, 0.14, { note: 'hlavní vstup do firmy' })
+    put('entrymat', 3.15, 1.2)
+    put('coatrack', 4.6, 2.0)
+    put('reception', 1.6, 3.4, { note: 'recepce vidí na dveře i na schodiště' })
+    seat(1.6, 4.3, 1.6, 3.4)
+    put('sofa', 1.5, 5.9, { rot: 180 })
+    put('rtable', 3.2, 5.9)
+    put('picture', 0.15, 2.0, { rot: 90, dy: 1.1 })
+    put('exitsign', 3.15, 0.5, { dy: 2.35 })
+    put('extinguisher', 6.0, 2.6)
+    return items
+  },
+
+  // Kuchyňka a denní místnost 6,3 × 4 — linka u příčky k recepci, jídelní
+  // stůl uprostřed. Dveře jsou v OBOU příčkách u západní stěny (od recepce
+  // a dál do expedice), takže pruh x > 4,0 musí zůstat úplně prázdný —
+  // vysoký stůl, který tam původně stál, cestu do expedice zavřel.
+  'sk-denni': (S, b) => {
+    const { items, put, around } = maker(S, b)
+    put('kitchen', 1.4, 0.4)
+    put('fridge', 3.05, 0.42)
+    put('table', 2.0, 2.3)
+    around(2.0, 2.3, [[-1.05, 0], [1.05, 0], [0, -0.95], [0, 0.95]])
+    put('cabinet', 3.4, 3.6)
+    return items
+  },
+
+  // Kancelář expedice 6,3 × 3,5 u severní stěny: dvě místa pro skladníky,
+  // odtud se vydávají a přijímají zásilky. Stoly stojí u SEVERNÍ stěny
+  // čelem ke dveřím a střed místnosti zůstává volný — když stály uprostřed,
+  // rozřezaly 22 m² na kapsy, ze kterých walk test nenašel cestu ven.
+  'sk-expedice': (S, b) => {
+    const { items, put, seat } = maker(S, b)
+    put('desk', 1.3, 2.9)
+    seat(1.3, 2.15, 1.3, 2.9)
+    put('desk', 3.3, 2.9)
+    seat(3.3, 2.15, 3.3, 2.9)
+    put('partshelf', 5.6, 2.0, { rot: 90 })
+    put('sideboard', 0.3, 1.6, { rot: 90 })
+    return items
+  },
+
+  // Strojovna 4,2 × 3,5 u JIŽNÍ fasády — jediná stěna, kterou smí VZT
+  // dýchat. Žaluzie sání a výfuku sedí přesně v osách otvorů, které
+  // openingsFor dělá do fasády (u ≈ 0,95 a 3,25 ve výšce 1,5–2,7 m).
+  'sk-plant': (S, b) => {
+    const { items, put, row } = maker(S, b)
+    put('ahu', 2.7, 1.8, { rot: 90 })
+    put('hpmodule', 0.75, 1.0, { rot: 90 })
+    put('tank', 0.55, 2.15)
+    put('tank', 1.45, 2.15)
+    row('board', 3.85, 0.65, 2, 1.15, { along: 'v', rot: 90 })
+    put('battery', 3.9, 3.0, { rot: 90 })
+    // severovýchodní roh zůstává volný — tudy se vchází ze schodišťové haly
+    put('louvre', 0.95, 0.12, { dy: 1.5, note: 'sání VZT — jižní fasáda' })
+    put('louvre', 3.25, 0.12, { dy: 1.5, note: 'výfuk VZT — jižní fasáda' })
+    return items
+  },
+
+  // Schodišťová hala 4,2 × 6,5. Nástup schodiště je až na v = 1,5, aby před
+  // ním zůstal příčný pruh, kterým se z recepce dojde k požárním dveřím do
+  // skladu u západní stěny. Výtah stojí vedle horní části schodiště.
+  // (Když schodiště sedělo o 1,5 m jižněji, walk test hlásil, že se od
+  // vstupu nedá dojít ani ke schodům — nebylo kudy na ně nastoupit.)
+  'sk-core': (S, b) => {
+    const { items, put } = maker(S, b)
+    put('stairs', 2.1, 3.8, { note: 'výstup na sever do chodby patra' })
+    put('elevator', 3.4, 5.3, { note: 'bezbariérový přístup do patra' })
+    put('exitsign', 1.0, 0.3, { dy: 2.35 })
+    put('extinguisher', 0.2, 0.3)
+    put('hydrant', 0.2, 1.4, { rot: 90, dy: 0.6 })
+    return items
+  },
+
+  // Šatna a WC 4,2 × 4 — obsluhuje kanceláře i sklad, proto skříňky, lavice
+  // a sprcha (skladník se převléká, ne jen myje). Dveře od schodiště jsou
+  // u východní stěny (u ≈ 0,7), před nimi zůstává volno.
+  'sk-wc-gf': (S, b) => {
+    const { items, put, row } = maker(S, b)
+    put('wc', 0.65, 3.25)
+    put('wc', 1.65, 3.25)
+    put('shower', 3.15, 3.45)
+    row('basin', 3.9, 1.0, 2, 0.9, { along: 'v', rot: 90 })
+    row('locker', 2.4, 0.25, 5, 0.35)
+    put('bench', 2.4, 1.1)
+    return items
+  },
+
+  // Kanceláře 1P 6,3 × 7: dva bench ostrovy (6 + 4 = 10 míst podle
+  // programu), úložení u stěny ke schodišti, budka na telefonáty.
+  'sk-office': (S, b, P) => {
+    const { items, put, row, desks } = maker(S, b)
+    const n = P.office.desks
+    desks(1.4, 2.0, Math.ceil(n / 4))
+    desks(1.4, 5.4, Math.floor(n / 4) - 1)
+    row('cabinet', 5.9, 1.0, 4, 0.9, { along: 'v', rot: 90 })
+    put('pod', 4.6, 6.0, { note: 'telefonní budka — open space bez ní nefunguje' })
+    put('sideboard', 4.9, 0.3)
+    put('picture', 0.15, 6.2, { rot: 90, dy: 1.2 })
+    return items
+  },
+
+  // Zasedačka 6,3 × 3,5 — 8 míst, obrazovka na příčce ke kancelářím,
+  // akustický panel na prosklený štít (jinak se v ní nedá mluvit).
+  // Skříňka stojí na SEVERNÍ stěně: na západní jsou dveře z chodby.
+  'sk-meeting': (S, b) => {
+    const { items, put, around } = maker(S, b)
+    put('mtable', 3.15, 1.75)
+    around(3.15, 1.75, [[-1.05, -0.95], [0, -0.95], [1.05, -0.95],
+      [-1.05, 0.95], [0, 0.95], [1.05, 0.95], [-1.85, 0], [1.85, 0]])
+    put('screen', 3.15, 0.15, { dy: 1.15 })
+    put('sideboard', 1.5, 3.25)
+    put('acpanel', 0.15, 1.75, { rot: 90, dy: 1.5 })
+    return items
+  },
+
+  // Klidová místnost a archiv 6,3 × 3,5 — dvě budky na soustředěnou práci,
+  // sezení a řada skříní (papírový archiv firmy) na SEVERNÍ stěně; na
+  // západní jsou dveře z chodby, řada skříní je předtím zavřela.
+  'sk-quiet': (S, b) => {
+    const { items, put, row } = maker(S, b)
+    put('pod', 1.0, 1.0)
+    put('pod', 1.0, 2.2)
+    put('sofa', 3.6, 0.6)
+    put('rtable', 3.6, 1.7)
+    row('cabinet', 1.4, 3.2, 4, 0.9)
+    return items
+  },
+
+  // WC patra 4,2 × 4 — dvě kabiny, pisoár, umyvadla, úklidová komora.
+  // Dveře z chodby jsou na severní hraně (u ≈ 2,1), komora ustupuje na západ.
+  'sk-wc-1f': (S, b) => {
+    const { items, put, row } = maker(S, b)
+    put('wc', 0.65, 0.9)
+    put('wc', 1.65, 0.9)
+    put('urinal', 3.6, 0.45, { rot: 180 })
+    row('basin', 0.4, 2.6, 2, 0.8)
+    put('cleaning', 3.5, 3.2)
+    return items
+  },
+
+  // Chodba a podesta 4,2 × 10 — schodiště sem vystupuje z přízemí,
+  // podél stěny ke skladu stojí archivní skříně.
+  'sk-corridor': (S, b) => {
+    const { items, put, row } = maker(S, b)
+    put('extinguisher', 4.0, 0.4)
+    put('hydrant', 4.0, 1.4, { rot: 90, dy: 0.6 })
+    row('cabinet', 3.95, 6.0, 4, 0.9, { along: 'v', rot: 90 })
+    put('exitsign', 1.8, 2.8, { dy: 2.35 })
+    return items
+  },
+
+  // Sklad 24,5 × 14 přes plnou výšku. Uličky mezi regály míří PŘESNĚ do os
+  // dokovacích vrat (u = 7, 14, 21 = x 17,5 / 24,5 / 31,5) — vozík vyjede
+  // z uličky rovnou do návěsu a nemusí se v hale otáčet. Před vraty zůstává
+  // příčná manipulační zóna hloubky 4,5 m, u severní stěny servisní pruh.
+  'sk-sklad': (S, b, P) => {
+    const { items, put, row } = maker(S, b)
+    const DOCKS_U = [7, 14, 21]
+    // dvojité řady regálů mezi uličkami; regál rot 90 = 1,1 m napříč × 2,7 m podél
+    const COLS = [2.9 + 0.55, 2.9 + 1.65, 9.45 + 0.55, 9.45 + 1.65,
+      16.45 + 0.55, 16.45 + 1.65, 22.85 + 0.55]
+    for (const u of COLS) row('palrack', u, 5.9, 3, 2.8, { along: 'v', rot: 90 })
+    void P
+    // balicí a expediční kout u dveří z kanceláří
+    put('workbench', 1.2, 9.0, { rot: 90 })
+    row('partshelf', 0.9, 11.4, 2, 1.5, { along: 'v' })
+    // úniková cesta ze skladu — dveře s panikovým kováním na schodiště do dvora
+    put('escape', 3.15, 0.14, { note: 'únik do dvora, venku schodiště přes 1,20 m' })
+    put('exitsign', 3.15, 0.5, { dy: 2.35 })
+    // vzduchové clony nad vraty a destratifikace pod střechou
+    for (const u of DOCKS_U) put('aircurtain', u, 0.5, { dy: 3.35 })
+    row('destrat', 6, 7.0, 3, 7, { dy: 5.2 })
+    put('hydrant', 0.2, 9.5, { rot: 90, dy: 0.6 })
+    return items
+  },
 }
 
 /** Vybavení jednoho bloku ve světových souřadnicích. */

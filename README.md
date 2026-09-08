@@ -13,6 +13,7 @@ nahoře (a drží se v adrese za `#`):
 | **B** | s 5 jednotkami | `src/spec-byty.js` | 4 byty 2+kk + jednotka 5 (byt/kancelář), sport v přízemí |
 | **C** | nudle 3+kk | `src/spec-nudle.js` | přízemí jako B, patro = 3 nudle 84 m² přes celý rozpon |
 | **D** | vesnička | `src/spec-vesnice.js` | žádná hala — kontejnerové buňky kolem návsi na celém pozemku |
+| **E** | sklad + kanceláře | `src/spec-sklad.js` | kanceláře ve 2 podlažích na východě, zbytek sklad; hala usazená na pozemek s dokovými rampami |
 
 ```bash
 npm install
@@ -20,14 +21,17 @@ npm run dev          # http://116.203.103.27:5186/       (verze A)
                      # http://116.203.103.27:5186/#byty  (verze B)
                      # http://116.203.103.27:5186/#nudle (verze C)
                      # http://116.203.103.27:5186/#vesnice (verze D)
+                     # http://116.203.103.27:5186/#sklad (verze E)
 node test_spec.mjs   # kontrola varianty A (151 kontrol)
 node test_byty.mjs   # kontrola varianty B (byty, pavlač, požární úseky)
 node test_nudle.mjs  # kontrola varianty C (nudle, chodba, střešní okna)
 node test_vesnice.mjs # kontrola varianty D (modularita, rozestupy, chodníky)
+node test_sklad.mjs  # kontrola varianty E (odstupy na pozemku, doky, rampa,
+                     # hloubka manipulační plochy, otočka, průchodnost)
 node audit.mjs       # projektantský audit všech verzí: kolize předmětů,
                      # přesahy přes stěny, věci ve vstupech, rozvody
                      # v prostupech (0 nálezů)
-node plans.mjs       # 2D výkresy hal → plans/, plans/byty/, plans/nudle/
+node plans.mjs       # 2D výkresy hal → plans/, plans/byty/, plans/nudle/, plans/sklad/
                      # půdorysy, 2 řezy, situace a 4 pohledy (fasády)
                      # (verze D výkresy zatím nemá)
 node export.mjs nudle # ZIP ke stažení → export/budova-1P-nudle-vykresy.zip
@@ -58,6 +62,9 @@ plochy.
 | Koeficient | 1,61× | 1,71× | 1,82× |
 | Hrubá rezerva | 41 m² | 78 m² | 78 m² |
 | Jednotky k pronájmu | — | 294 m² | 448 m² |
+
+Verze E z tohohle zadání vystupuje: hala je jen 14 × 35 m, protože ji svírá
+pozemek a hloubka dvora před doky (viz níž).
 
 Verze B a C překračují horní mez záměrně: zastropení středu přidává
 pronajímatelnou plochu.
@@ -346,6 +353,100 @@ vesničce (pláště buněk jsou pevné, dveřmi se prochází, hranice pozemku
 drží jako plot). Editace tažením je u verze D vypnutá — buňky se editují
 ve spec.
 
+## Verze E — sklad s kancelářemi na pozemku (zadání 7. 9. 2026)
+
+Zadání: nechat z firemní budovy **jen kanceláře, ve dvou podlažích na
+východním konci**, všechno za nimi udělat jako jeden sklad — a poprvé
+u haly ji **usadit na skutečný pozemek** (parcela 2360/110, stejná jako
+u verze D, osový obdélník 72 × 40 m = 2 880 m²). K tomu odstupy: ~2 m od
+severní hranice, začátek ~15 m od příjezdové silnice, za budovou místo na
+otočení kamionu. Podél haly víc vrat než dosavadní dvoje, a to **dokových**
+— proto se příjezdová cesta zapouští.
+
+### Co z odstupů vyšlo
+
+```
+pozemek   72 × 40 m       x −15…57, z −24…16   (x = 0 je východní průčelí haly)
+hala      35 × 14 m       x 0…35,  z 0…14      490 m² zastavěné
+sever     2,0 m           slepá, požárně dělicí stěna na hranici
+východ   15,0 m           parkoviště, chodník a vstup do kanceláří
+západ    22,0 m           otočka kamionů ZA budovou (navazuje na dvůr → 22 × 40 m)
+jih      24,0 m           manipulační plocha před doky
+```
+
+**Hala je 14 m hluboká, ne 18 jako A–C, a to je hlavní důsledek zadání.**
+Souprava 16,5 m couvá kolmo do doku a při rozteči vrat 7 m na to potřebuje
+zhruba 24 m dvora. Pozemek má 40 m, dva padnou na odstup od souseda —
+na budovu tedy zbývá 14. S osmnáctimetrovou halou by před vraty zůstalo
+20 m a kolmé couvání by nevyšlo.
+
+Délka 35 m = 5 rámů rastru 7 m. Delší hala by ukrojila z otočky.
+
+### Dokové rampy a zapuštěný dvůr
+
+Podlaha skladu je na ±0,000, manipulační plocha je **zapuštěná o 1,20 m**.
+To je běžná výška ložné plochy návěsu: vrata vycházejí rovnou do návěsu
+přes vyrovnávací můstek a uvnitř skladu není žádná rampa. Zadání mluvilo
+o „zapustit cca 1 m"; 1,20 je kóta, na kterou se dělají můstky.
+
+- **3 dokovací vrata** 3,0 × 3,2 m v osách x 17,5 / 24,5 / 31,5 — rozteč 7 m
+  = rastr haly, každá vrata v polovině pole (ne na rámu). K tomu nárazníky,
+  vyrovnávací můstek, těsnicí límec a vodicí pruhy na desce.
+- **Sjezd z ulice** rampou 15,5 m dlouhou, spád 7,7 % (pod 8 %, vyjede se
+  i s nákladem a v zimě).
+- **Únik ze skladu** je samostatnými dveřmi s venkovním schodištěm do dvora.
+  Dokovací vrata únikovou cestou nejsou — pod nimi je 1,20 m sráz.
+- Uličky mezi regály míří **přesně do os vrat**, takže vozík vyjede
+  z uličky rovnou do návěsu.
+
+**K prověření (levnější varianta):** místo hloubení celého dvora o 1,20 m
+postavit podlahu haly na +0,30 nad rostlý terén a dvůr zapustit jen o 0,90.
+Dokovací výška zůstane 1,20 m, ale ubude třetina výkopu a opěrných zdí.
+Model drží horší variantu („podlaha = terén"), protože když vyjde ta,
+vyjde i druhá.
+
+**Kde je to těsné:** otočka za budovou má 22 m na šířku; plný oblouk
+soupravy 16,5 m chce ~24 m. Navazuje ale přímo na 24 m hlubokou
+manipulační plochu, takže se točí ve tvaru L — na jeden zátah je to těsné,
+s jedním couvnutím pohodlné. Vlečná kružnice Ø 22 m je v modelu i v situaci
+nakreslená.
+
+### Dispozice
+
+Kancelářský blok 10,5 × 14 m ve dvou podlažích (2 × 147 m²), sklad
+24,5 × 14 m = 343 m² přes plnou výšku. Podlahová plocha celkem 637 m².
+
+```
+přízemí   Zádveří a recepce  0–6,3   × 0–6,5     Technická místnost 6,3–10,5 × 0–3,5
+          Kuchyňka a denní   0–6,3   × 6,5–10,5  Schodišťová hala   6,3–10,5 × 3,5–10
+          Kancelář expedice  0–6,3   × 10,5–14   Šatna a WC         6,3–10,5 × 10–14
+patro     Kanceláře 1P       0–6,3   × 0–7       WC patra           6,3–10,5 × 0–4
+          Zasedačka          0–6,3   × 7–10,5    Chodba a podesta   6,3–10,5 × 4–14
+          Klidová m. a archiv 0–6,3  × 10,5–14
+sklad     x 10,5–35, z 0–14, level 'full'
+```
+
+Pás x 0–6,3 je u světla (jižní fasáda + prosklený východní štít), pás
+x 6,3–10,5 je servisní. **Servisní pruh je 4,2 m, ne 3,5** — do 3,5 m se
+schodiště, výtah a průchod kolem nich nevejdou; walk test to našel jako
+„od vstupu se nedá dojít nikam". Strojovna sedí u jižní stěny, protože
+severní je slepá a zbylé dvě stěny bloku jsou vnitřní — jinam by se VZT
+nenadechla.
+
+Sklad je vlastní požární úsek: dovnitř vede zevnitř jediné propojení
+(požární dveře ze schodišťové haly), všechny stěny mezi skladem
+a kancelářemi jsou požární.
+
+### Areál v modelu
+
+Venkovní část u verze E není kulisa jako u A–C, takže má vlastní modul
+`src/yard.js` řízený `spec.site`: hranice pozemku s plotem a dvěma branami,
+zpevněné plochy a parkování na kótě terénu, zapuštěná betonová deska dvora
+s opěrnými zdmi, rampa, doky s výbavou, obrys soupravy zacouvané do
+prostředního doku a vlečná kružnice otočky. Trávník se kolem dvora rozpadne
+na dlaždice (`groundPatches`) — celistvá rovina by manipulační plochu pod
+sebou zakryla.
+
 ## Investiční náklady
 
 Model počítá jen PROVOZ (`spec.economy` — roční tržby a náklady). Investice
@@ -422,6 +523,9 @@ node export.mjs nudle                                   # ZIP
 src/spec.js      zadání verze A — jediný zdroj pravdy, tohle se edituje
 src/spec-byty.js zadání verze B (byty + jednotka 5); obálku bere ze spec.js
 src/spec-nudle.js zadání verze C (nudle) — přízemí přebírá ze spec-byty.js
+src/spec-vesnice.js zadání verze D (vesnička) — vlastní generátor village.js
+src/spec-sklad.js zadání verze E (sklad + kanceláře) včetně celého areálu
+src/yard.js      areál verze E: pozemek, zapuštěný dvůr, doky, rampa, plot
 src/variants.js  rozcestník verzí pro model, testy, audit i výkresy
 src/mep.js       přepočet rozvodů (bez závislosti na Three → jde testovat v Node)
 src/building.js  geometrie: plášť, otvory, střecha, bloky, potrubí
