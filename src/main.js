@@ -5,10 +5,11 @@ import { VARIANTS, variantById, DEFAULT_VARIANT } from './variants.js'
 import { computeMEP, SERVICES, blockDemand } from './mep.js'
 import { FURN } from './fitout.js'
 import { openingsFor, partitionsFor } from './building.js'
-import { buildAll } from './building.js'
+import { buildAll, lampMat } from './building.js'
+import { batchBuilding } from './batch.js'
 import { buildVillage } from './village.js'
 import { Cutaway } from './cutaway.js'
-import { Env } from './env.js'
+import { Env, MOODS } from './env.js'
 import { Quality } from './quality.js'
 import { summaryText, summaryVillage } from './ui.js'
 import { makeCharacter } from './character.js'
@@ -25,30 +26,51 @@ const renderer = new THREE.WebGLRenderer({ antialias: true })
 renderer.setSize(innerWidth, innerHeight)
 renderer.outputColorSpace = THREE.SRGBColorSpace
 renderer.toneMapping = THREE.ACESFilmicToneMapping
-renderer.toneMappingExposure = 1.12
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFSoftShadowMap
+// slunce ani dům se nehýbou → stínová mapa se kreslí jen po změně modelu
+renderer.shadowMap.autoUpdate = false
 document.body.appendChild(renderer.domElement)
 
 const scene = new THREE.Scene()
-scene.fog = new THREE.Fog(0xffa877, 70, 300)
 
-const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 900)
-camera.position.set(-27, 19, -50)  // jihovýchod (východ = −x, jih = −z)
+const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 3000)
 
-const env = new Env(scene, 420)
-env.applyEnvMap(renderer, scene)
-env.focus(new THREE.Vector3(spec.stage1 / 2, spec.eaves / 2, spec.depth / 2))
-const quality = new Quality(renderer, env.sun, scene.fog)
+const TOUCH = matchMedia('(pointer: coarse)').matches
+const env = new Env(scene, renderer)
+const quality = new Quality(renderer, scene, camera, env.sun, TOUCH)
+
+// Kreslí se jen když je proč: model stojí, takže snímek navíc jen vybíjí
+// baterii. invalidate() si řekne o pár dalších snímků.
+let pending = 4
+const invalidate = (shadows = false) => {
+  pending = Math.max(pending, 3)
+  if (shadows) renderer.shadowMap.needsUpdate = true
+}
+for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'click', 'change', 'touchmove']) {
+  addEventListener(ev, () => invalidate(), { passive: true, capture: true })
+}
 
 const orbit = new OrbitControls(camera, renderer.domElement)
-orbit.target.set(spec.stage1 / 2, spec.eaves * 0.45, spec.depth / 2)
+orbit.addEventListener('change', () => invalidate())
 orbit.enableDamping = true
 orbit.dampingFactor = 0.08
 orbit.maxPolarAngle = Math.PI * 0.495
 orbit.minDistance = 4
 orbit.maxDistance = 220
-orbit.update()
+
+/** Výchozí pohled a stíny podle velikosti verze (jihovýchod = −x, −z). */
+function frame(moveCamera) {
+  const c = new THREE.Vector3(spec.stage1 / 2, spec.eaves * 0.45, spec.depth / 2)
+  env.focus(c, Math.hypot(spec.stage1, spec.depth) / 2 + 16)
+  if (!moveCamera) return
+  const v = spec.view ?? { pos: [-27, 19, -50] }
+  camera.position.set(...v.pos)
+  if (v.target) orbit.target.set(...v.target)
+  else orbit.target.copy(c)
+  orbit.update()
+}
+frame(true)
 
 // ------------------------------------------------------------------ postava
 const char = makeCharacter()
@@ -58,7 +80,9 @@ let floors = []          // po čem se dá chodit (podlahy, stropy, schodiště)
 let camBlockers = []     // co nesmí zaclonit kameru za postavou
 let doorMeshes = []      // dveře s pantem
 let solids = []          // AABB překážky pro postavu
-let southDoors = []      // otvory v jižní stěně (jediná průchozí)
+let southDoors = []      // otvory v jižní stěně
+let northDoors = []      // v severní (vrata ze dvora)
+let eastDoors = []       // a ve východní (vrata čelního doku)
 let partSegs = []        // vnitřní příčky pro kolizi postavy
 
 // ------------------------------------------------------------ přegenerování
@@ -75,7 +99,7 @@ function disposeTree(obj) {
     const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []
     for (const m of mats) {
       if (m.userData.shared) continue     // sdílené materiály potrubí žijí dál
-      if (m.map) m.map.dispose()
+      for (const t of [m.map, m.normalMap]) if (t && !t.userData.shared) t.dispose()
       m.dispose()
     }
   })
@@ -89,11 +113,13 @@ function rebuild() {
   const isVillage = spec.kind === 'village'
   mep = isVillage ? null : computeMEP(spec)
   built = isVillage ? buildVillage(spec) : buildAll(spec, mep)
+  batchBuilding(built)
   scene.add(built.root)
   cut = new Cutaway(built.walls, built.groups.roof, built.cutSpec ?? spec)
   cut.mode = cutMode
   applyLayers()
   applyMepToggles()
+  applyMood()
   document.getElementById('summary').textContent = isVillage
     ? summaryVillage(spec, built.fit)
     : summaryText(spec, mep, built.pv, built.fit)
@@ -107,11 +133,11 @@ function rebuild() {
   // co zastavuje kameru (stěny, střecha, stropy) — zábradlí ne
   camBlockers = [
     ...built.groups.shell.children,
-    ...built.groups.glass.children.filter((c) => c.geometry?.type !== 'BoxGeometry'),
+    ...built.groups.glass.children.filter((c) => c.material?.userData.tag === 'glass'),
     ...built.groups.roof.children,
     ...built.groups.slabs.children.filter((c) => !c.userData.rail),
   ]
-  doorMeshes = built.groups.furniture.children.filter((c) => c.userData.doorPivot)
+  doorMeshes = built.groups.furniture.children.filter((c) => c.userData.doorPivot?.parent)
   // pevné překážky pro postavu: vyšší kusy nábytku; dveřmi a sítěmi se prochází
   // skla, sítě i posuvná příčka jsou PEVNÉ — projít jde jen dveřmi;
   // trampolína není překážka, ale podlaha (skáče se na ni, viz floors)
@@ -134,8 +160,11 @@ function rebuild() {
   // pozemku funguje jako plot — postava zůstává na parcele
   solids.push(...(built.extraSolids ?? []))
   southDoors = openingsFor(spec, 'south').filter((h) => h.v0 === 0).map((h) => [h.x0, h.x1])
+  northDoors = isVillage ? [] : openingsFor(spec, 'north').filter((h) => h.v0 === 0).map((h) => [h.x0, h.x1])
+  eastDoors = isVillage ? [] : openingsFor(spec, 'east').filter((h) => h.v0 === 0).map((h) => [h.x0, h.x1])
   partSegs = partitionsFor(spec)
   camBlockers.push(...built.groups.partitions.children)
+  invalidate(true)
 }
 
 // -------------------------------------------------------------------- vrstvy
@@ -151,6 +180,7 @@ function levelVisible(b) {
 }
 
 /** Když je vidět vybavení, bloky ustoupí do pozadí — jinak by ho přebily. */
+let labels = []
 const blockOpacity = () => (chk.furniture.checked && chk.blocks.checked ? 0.17 : 0.42)
 
 function applyLayers() {
@@ -183,12 +213,25 @@ function applyLayers() {
   }
   // v pohledu na jedno podlaží nechceme strop nad hlavou
   if (levelFilter === '0') for (const c of g.slabs.children) c.visible = false
+  labels = []
+  for (const grp of [g.labels, g.econ, g.stage2]) {
+    for (const c of grp.children) if (c.isSprite) {
+      c.userData.want = c.visible
+      const b = c.userData.block
+      const x = b && (b.x0 + b.x1) / 2
+      const z = b && (b.z0 + b.z1) / 2
+      // přízemí pod zobrazeným patrem není vidět, tak se ani nepopisuje
+      c.userData.covered = b?.level === 0 && levelFilter === 'all'
+        && spec.blocks.some((o) => o.level === 1 && x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1)
+      labels.push(c)
+    }
+  }
+  invalidate(true)
 }
 
 for (const c of Object.values(chk)) c.addEventListener('change', applyLayers)
 
 // ------------------------------------------------- sbalení panelu na mobilu
-const TOUCH = matchMedia('(pointer: coarse)').matches
 const HINT_ORBIT = TOUCH
   ? 'Otáčení: táhni prstem · dvěma prsty zoom a posun'
   : 'Orbit: táhni myší · kolečko = zoom · pravé tlačítko = posun'
@@ -207,7 +250,7 @@ panelToggle.addEventListener('click', () =>
 setPanelCollapsed(innerWidth <= 640)
 
 // ------------------------------------------------------------------ rozvody
-const mepOn = Object.fromEntries(SERVICES.map((s) => [s.key, s.key === 'vzt']))
+const mepOn = Object.fromEntries(SERVICES.map((s) => [s.key, false]))
 const togglesEl = $('mep-toggles')
 for (const s of SERVICES) {
   const lab = document.createElement('label')
@@ -456,14 +499,16 @@ function gtaTick(dt) {
   gta.angle += da * Math.min(1, dt * 10)
   char.group.rotation.y = gta.angle
 
-  // obvodový plášť: ven jen dveřmi v jižní stěně
+  // obvodový plášť: ven jen dveřmi a vraty
   const t = 0.28
   const inX = pos.x > -t && pos.x < spec.stage1 + t
   const inZ = pos.z > -t && pos.z < spec.depth + t
-  if (inX && Math.abs(pos.z - spec.depth) < t) pos.z = old.z
+  if (inX && Math.abs(pos.z - spec.depth) < t
+      && !northDoors.some((o) => pos.x > o[0] + 0.05 && pos.x < o[1] - 0.05)) pos.z = old.z
   if (inX && Math.abs(pos.z) < t
       && !southDoors.some((o) => pos.x > o[0] + 0.05 && pos.x < o[1] - 0.05)) pos.z = old.z
-  if (inZ && Math.abs(pos.x) < t) pos.x = old.x
+  if (inZ && Math.abs(pos.x) < t
+      && !eastDoors.some((o) => pos.z > o[0] + 0.05 && pos.z < o[1] - 0.05)) pos.x = old.x
   if (inZ && Math.abs(pos.x - spec.stage1) < t) pos.x = old.x
 
   // vnitřní příčky: projít jde jen dveřním otvorem
@@ -550,6 +595,12 @@ function gtaTick(dt) {
     p.rotation.y += ((near ? 1.8 : 0) - p.rotation.y) * Math.min(1, dt * 6)
   }
 
+  // sekční vrata se zvednou, když k nim někdo přijde
+  for (const l of built.lifts ?? []) {
+    const near = Math.abs(pos.x - l.position.x) < 4 && Math.abs(pos.z) < 5
+    l.position.y += ((near ? l.userData.lift : 0) - l.position.y) * Math.min(1, dt * 2.5)
+  }
+
   // kamera jako v GTA: sleduje postavu a nikdy neskáče skrz stěnu ani strop —
   // když je něco v cestě, přitáhne se před překážku
   const cp = gta.pitch
@@ -576,6 +627,8 @@ editBtn.addEventListener('click', () => {
   editMode = !editMode
   editBtn.classList.toggle('on', editMode)
   editBtn.textContent = editMode ? 'Editace zapnuta' : 'Editace vypnuta'
+  // v editaci se chytají funkční bloky, takže musí být vidět
+  if (editMode && !chk.blocks.checked) { chk.blocks.checked = true; applyLayers() }
   hint.textContent = editMode
     ? 'Editace: klikni na blok a táhni · krok 0,5 m · rozvody se přepočtou po puštění'
     : HINT_ORBIT
@@ -708,6 +761,8 @@ function syncVariantUI() {
 function setVariant(id) {
   const v = variantById(id)
   if (v.id === variant.id) return
+  // stejně velké verze se porovnávají ze stejného místa, jinak nový záběr
+  const moved = v.spec.stage1 !== spec.stage1 || v.spec.depth !== spec.depth
   variant = v
   // obsah se vymění na místě — `spec` je const a drží ho spousta closures
   for (const k of Object.keys(spec)) delete spec[k]
@@ -716,7 +771,7 @@ function setVariant(id) {
   selectedId = null
   history.replaceState(null, '', `#${v.id}`)
   syncVariantUI()
-  orbit.target.set(spec.stage1 / 2, spec.eaves * 0.45, spec.depth / 2)
+  frame(moved && orbit.enabled)
   rebuild()
 }
 
@@ -736,16 +791,108 @@ $('btn-export').addEventListener('click', () => {
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight
   camera.updateProjectionMatrix()
-  renderer.setSize(innerWidth, innerHeight)
+  quality.resize()
+  invalidate()
 })
+
+// ------------------------------------------------------------- světlo a kvalita
+let mood = 'zlata'
+const nightLights = new THREE.Group()
+scene.add(nightLights)
+
+/** Svítidla, okna a venkovní lampy podle denní doby. */
+function applyMood() {
+  const night = mood === 'vecer'
+  lampMat.emissiveIntensity = MOODS[mood].lamps
+  for (const w of built.walls) {
+    if (w.material.userData.tag !== 'glass') continue
+    w.material.emissive.set(night ? 0xffb765 : 0x000000)
+    w.material.emissiveIntensity = night ? 0.85 : 0
+  }
+  nightLights.clear()
+  if (night && spec.kind !== 'village') {
+    const lamp = (x, y, z, power, reach) => {
+      const l = new THREE.PointLight(0xffc987, power, reach, 1.8)
+      l.position.set(x, y, z)
+      nightLights.add(l)
+    }
+    for (const h of openingsFor(spec, 'south').filter((o) => o.v0 === 0 && o.x1 - o.x0 > 2.5).slice(0, 4)) {
+      lamp((h.x0 + h.x1) / 2, h.v1 + 0.5, -1.6, 38, 17)
+    }
+    for (const h of openingsFor(spec, 'north').filter((o) => o.v0 === 0 && o.x1 - o.x0 > 2.5)) {
+      lamp((h.x0 + h.x1) / 2, h.v1 + 0.5, spec.depth + 1.6, 38, 17)
+    }
+    if (spec.bay) for (const x of [-2.5, 9, 22]) lamp(x, 4.9, spec.bay.axis, 60, 18)
+  }
+  invalidate(true)
+}
+
+const pickOne = (map, onPick) => (key) => {
+  for (const [k, id] of Object.entries(map)) $(id).classList.toggle('on', k === key)
+  onPick(key)
+}
+const setMood = pickOne({ zlata: 'mood-zlata', den: 'mood-den', vecer: 'mood-vecer' }, (k) => {
+  mood = k
+  env.setMood(k)
+  applyMood()
+})
+const setQuality = pickOne({ auto: 'gfx-auto', nizka: 'gfx-nizka', vysoka: 'gfx-vysoka' }, (k) => {
+  quality.setMode(k)
+  try { localStorage.setItem('budova-grafika', k) } catch { /* soukromé okno */ }
+  invalidate(true)
+})
+for (const k of ['zlata', 'den', 'vecer']) $('mood-' + k).addEventListener('click', () => setMood(k))
+for (const k of ['auto', 'nizka', 'vysoka']) $('gfx-' + k).addEventListener('click', () => setQuality(k))
 
 rebuild()
 
+// ?svetlo=vecer&grafika=vysoka — odkaz rovnou na konkrétní vzhled
+const qs = new URLSearchParams(location.search)
+let saved = null
+try { saved = localStorage.getItem('budova-grafika') } catch { /* soukromé okno */ }
+const wantGfx = qs.get('grafika') ?? saved
+if (['nizka', 'vysoka'].includes(wantGfx)) setQuality(wantGfx)
+if (Object.hasOwn(MOODS, qs.get('svetlo') ?? '')) setMood(qs.get('svetlo'))
+
+/**
+ * Popisky se nesmí krýt: kreslí se od nejbližšího a co by se překrylo, zmizí.
+ * Popisky místností se navíc neukazují, dokud je střecha zavřená.
+ */
+const _p = new THREE.Vector3()
+function declutter() {
+  const inside = cut.inside
+  const closed = cut.roofShown > 0.35 && !inside
+  const px = camera.projectionMatrix.elements[0] / 2
+  const py = camera.projectionMatrix.elements[5] / 2
+  const list = []
+  for (const s of labels) {
+    s.visible = false
+    if (!s.userData.want || (!inside && (s.userData.covered || (closed && s.userData.block)))) continue
+    // zvenku se popisky kreslí přes konstrukci (vazníky je přeškrtávaly),
+    // uvnitř je naopak musí schovat stěna, jinak visí názvy všech místností
+    s.material.depthTest = inside
+    s.getWorldPosition(_p)
+    const d = _p.distanceTo(camera.position)
+    _p.project(camera)
+    if (_p.z > 1 || Math.abs(_p.x) > 1.1 || Math.abs(_p.y) > 1.1) continue
+    list.push({ s, d, x: _p.x, y: _p.y, w: s.scale.x * px, h: s.scale.y * py })
+  }
+  list.sort((a, b) => a.d - b.d)
+  const shown = []
+  for (const l of list) {
+    if (shown.some((o) => Math.abs(o.x - l.x) < o.w + l.w + 0.006 && Math.abs(o.y - l.y) < o.h + l.h + 0.01)) continue
+    l.s.visible = true
+    shown.push(l)
+  }
+}
+
 // ladicí přístup pro skriptované screenshoty (a rychlé zkoušení v konzoli)
-window.__view = { camera, orbit, scene, spec, gta, walk, joy, lookT, get mep() { return mep }, get built() { return built }, rebuild }
+window.__view = { char, renderer, quality, env, invalidate, camera, orbit, scene, spec, gta, walk, joy, lookT, get mep() { return mep }, get built() { return built }, get cut() { return cut }, declutter, rebuild }
 
 const clock = new THREE.Clock()
-renderer.setAnimationLoop(() => {
+let lastDraw = 0
+let streak = 0
+renderer.setAnimationLoop((now) => {
   const dt = Math.min(clock.getDelta(), 0.1)
 
   if (walk.on) {
@@ -771,8 +918,17 @@ renderer.setAnimationLoop(() => {
     orbit.update()
   }
 
-  cut.update(camera, dt)
+  const busy = cut.update(camera, dt)          // ještě se otevírá nebo zavírá
+  if (busy) invalidate(busy === 'visibility')
+  if (walk.on) invalidate()
+  if (gta.on) invalidate(true)                 // postava vrhá stín
+  // občasný snímek i v klidu — obrázky na stěnách se načítají na pozadí
+  if (now - lastDraw > 1500) pending = Math.max(pending, 1)
+  if (pending <= 0) { streak = 0; return }
+  pending--
+  declutter()
   env.update(camera)
-  quality.update(dt)
-  renderer.render(scene, camera)
+  quality.render()
+  if (streak++ > 5) quality.update(dt)
+  lastDraw = now
 })

@@ -1,0 +1,511 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2180" height="886" viewBox="0 0 2180 886" font-family="Helvetica, Arial, sans-serif">
+<style>
+  .bg{fill:#ffffff}
+  .wall{fill:#2b2f36;stroke:none}
+  .walltemp{fill:#8f959d;stroke:#2b2f36;stroke-width:0.7;stroke-dasharray:4 3}
+  .glassw{fill:#bcd9e6;stroke:#2b2f36;stroke-width:0.7}
+  .part{fill:#5b616a;stroke:none}
+  .partfire{fill:#b4544a;stroke:none}
+  .room{stroke:none}
+  .void{fill:#eceff3;stroke:#9aa1ab;stroke-width:0.8;stroke-dasharray:5 4}
+  .furn{fill:#ffffff;fill-opacity:0.55;stroke:#6d747d;stroke-width:0.7}
+  .furnkey{fill:#ffffff;fill-opacity:0.75;stroke:#2b2f36;stroke-width:1.1}
+  .beyond{fill:#ffffff;fill-opacity:0.5;stroke:#a7adb6;stroke-width:0.7}
+  .slab{fill:#7d848d;stroke:#2b2f36;stroke-width:0.6}
+  .roof{fill:#4a505a;stroke:none}
+  .ground{stroke:#2b2f36;stroke-width:2.2;fill:none}
+  .grid{stroke:#c2c8d0;stroke-width:0.8;stroke-dasharray:9 4 2 4;fill:none}
+  .dim{stroke:#2b2f36;stroke-width:0.7;fill:none}
+  .lead{stroke:#8b929b;stroke-width:0.6;fill:none}
+  .door{stroke:#2b2f36;stroke-width:0.9;fill:none}
+  .frame{fill:none;stroke:#2b2f36;stroke-width:1.2}
+  .thin{fill:none;stroke:#2b2f36;stroke-width:0.8}
+  .hatch{fill:none;stroke:#2b2f36;stroke-width:0.7}
+  text{fill:#20242a}
+  .lbl{font-size:11px}
+  .lblsm{font-size:9px;fill:#5b616a}
+  .lblrm{font-size:11.5px;font-weight:700}
+  .lblar{font-size:9.5px;fill:#4a505a}
+  .ttl{font-size:19px;font-weight:700;letter-spacing:0.2px}
+  .sub{font-size:11px;fill:#5b616a}
+  .axis{font-size:10px;font-weight:700;fill:#2b2f36}
+  .dimt{font-size:9.5px;fill:#2b2f36}
+  .warn{font-size:9.5px;fill:#a3453c}
+  .onwall{font-size:9px;fill:#e6eaef}
+  .pvpanel{fill:#3d4a6b;stroke:#8ea0c4;stroke-width:0.7}
+  .portal{fill:none;stroke:#ffffff;stroke-width:1.8}
+  .portallime{fill:none;stroke:#bfe32e;stroke-width:1.6}
+</style>
+<rect class="bg" x="0" y="0" width="2180" height="886"/>
+<rect x="1419.0" y="549.6" width="189.0" height="86.4" class="room" fill="#fcedd8"/>
+<rect x="1419.0" y="393.0" width="102.6" height="156.6" class="room" fill="#f4f5f6"/>
+<rect x="1521.6" y="317.4" width="86.4" height="232.2" class="room" fill="#dbe9f7"/>
+<rect x="1419.0" y="317.4" width="102.6" height="75.6" class="room" fill="#fcedd8"/>
+<rect x="1041.0" y="409.2" width="378.0" height="37.8" class="room" fill="#f4f5f6"/>
+<rect x="1270.5" y="317.4" width="148.5" height="91.8" class="room" fill="#d7efee"/>
+<rect x="1149.0" y="317.4" width="121.5" height="91.8" class="room" fill="#f7dce8"/>
+<rect x="1041.0" y="317.4" width="108.0" height="91.8" class="room" fill="#dbe9f7"/>
+<rect x="1346.1" y="511.8" width="72.9" height="124.2" class="room" fill="#f9f0db"/>
+<rect x="1346.1" y="447.0" width="72.9" height="64.8" class="room" fill="#d7efee"/>
+<rect x="1308.3" y="447.0" width="37.8" height="189.0" class="room" fill="#f9f0db"/>
+<rect x="1230.0" y="511.8" width="78.3" height="124.2" class="room" fill="#f9f0db"/>
+<rect x="1230.0" y="447.0" width="78.3" height="64.8" class="room" fill="#f9f0db"/>
+<rect x="1041.0" y="511.8" width="72.9" height="124.2" class="room" fill="#f9f0db"/>
+<rect x="1041.0" y="447.0" width="72.9" height="64.8" class="room" fill="#d7efee"/>
+<rect x="1113.9" y="447.0" width="37.8" height="189.0" class="room" fill="#f9f0db"/>
+<rect x="1151.7" y="511.8" width="78.3" height="124.2" class="room" fill="#f9f0db"/>
+<rect x="1151.7" y="447.0" width="78.3" height="64.8" class="room" fill="#f9f0db"/>
+<rect x="852.0" y="150.0" width="756.0" height="167.4" class="room" fill="#efe8de"/>
+<rect x="96.0" y="317.4" width="945.0" height="318.6" class="room" fill="#efe8de"/>
+<rect x="96.0" y="150.0" width="756.0" height="167.4" class="room" fill="#efe8de"/>
+<line x1="1608.0" y1="118.0" x2="1608.0" y2="656.0" class="grid" />
+<circle cx="1608.0" cy="108.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="1608.0" y="112.0" class="axis" text-anchor="middle">1</text>
+<line x1="1419.0" y1="118.0" x2="1419.0" y2="656.0" class="grid" />
+<circle cx="1419.0" cy="108.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="1419.0" y="112.0" class="axis" text-anchor="middle">2</text>
+<line x1="1230.0" y1="118.0" x2="1230.0" y2="656.0" class="grid" />
+<circle cx="1230.0" cy="108.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="1230.0" y="112.0" class="axis" text-anchor="middle">3</text>
+<line x1="1041.0" y1="118.0" x2="1041.0" y2="656.0" class="grid" />
+<circle cx="1041.0" cy="108.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="1041.0" y="112.0" class="axis" text-anchor="middle">4</text>
+<line x1="852.0" y1="118.0" x2="852.0" y2="656.0" class="grid" />
+<circle cx="852.0" cy="108.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="852.0" y="112.0" class="axis" text-anchor="middle">5</text>
+<line x1="663.0" y1="118.0" x2="663.0" y2="656.0" class="grid" />
+<circle cx="663.0" cy="108.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="663.0" y="112.0" class="axis" text-anchor="middle">6</text>
+<line x1="474.0" y1="118.0" x2="474.0" y2="656.0" class="grid" />
+<circle cx="474.0" cy="108.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="474.0" y="112.0" class="axis" text-anchor="middle">7</text>
+<line x1="285.0" y1="118.0" x2="285.0" y2="656.0" class="grid" />
+<circle cx="285.0" cy="108.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="285.0" y="112.0" class="axis" text-anchor="middle">8</text>
+<line x1="96.0" y1="118.0" x2="96.0" y2="656.0" class="grid" />
+<circle cx="96.0" cy="108.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="96.0" y="112.0" class="axis" text-anchor="middle">9</text>
+<polygon points="1608.0,263.4 1662.0,263.4 1851.0,294.4 1994.1,294.4 1994.1,166.2 1987.3,142.2 1949.0,60.9 1937.1,47.4 1926.6,69.0 1905.0,112.2 1872.6,139.2 1608.0,139.2" class="room" fill="#ece3cc"/>
+<rect x="1540.5" y="166.2" width="67.5" height="97.2" class="room" fill="#ece3cc"/>
+<line x1="2070.2" y1="420.0" x2="1950.3" y2="63.6" class="dim" stroke-dasharray="7 4"/>
+<text x="2074.2" y="434.0" class="lblsm" text-anchor="end">hranice pozemku / ulice</text>
+<rect x="1548.6" y="180.4" width="449.5" height="68.8" class="furnkey" />
+<line x1="1915.8" y1="180.4" x2="1915.8" y2="249.2" class="door" />
+<text x="1778.1" y="217.8" class="lbl" text-anchor="middle">souprava 16,65 m</text>
+<text x="1748.4" y="279.4" class="lblsm" text-anchor="middle">rampa 7,1 %: 0,00 → −1,20 m</text>
+<circle cx="2060.3" cy="636.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="2060.3" y="640.0" class="axis" text-anchor="middle">A</text>
+<circle cx="2060.3" cy="150.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="2060.3" y="154.0" class="axis" text-anchor="middle">B</text>
+<rect x="96.0" y="150.0" width="1512.0" height="6.8" class="wall" />
+<rect x="96.0" y="629.3" width="1512.0" height="6.8" class="wall" />
+<rect x="1601.3" y="150.0" width="6.8" height="486.0" class="wall" />
+<rect x="1601.3" y="317.4" width="6.8" height="318.6" class="glassw" />
+<rect x="96.0" y="150.0" width="6.8" height="486.0" class="wall" />
+<line x1="1601.3" y1="595.5" x2="1608.0" y2="595.5" class="thin" />
+<line x1="1601.3" y1="555.0" x2="1608.0" y2="555.0" class="thin" />
+<line x1="1601.3" y1="514.5" x2="1608.0" y2="514.5" class="thin" />
+<line x1="1601.3" y1="474.0" x2="1608.0" y2="474.0" class="thin" />
+<line x1="1601.3" y1="433.5" x2="1608.0" y2="433.5" class="thin" />
+<line x1="1601.3" y1="393.0" x2="1608.0" y2="393.0" class="thin" />
+<line x1="1601.3" y1="352.5" x2="1608.0" y2="352.5" class="thin" />
+<rect x="1601.3" y="279.6" width="6.8" height="27.0" class="room" fill="#ffffff"/>
+<rect x="1601.3" y="166.2" width="6.8" height="97.2" class="room" fill="#ffffff"/>
+<rect x="816.9" y="150.0" width="27.0" height="6.8" class="room" fill="#ffffff"/>
+<rect x="703.5" y="150.0" width="108.0" height="6.8" class="room" fill="#ffffff"/>
+<rect x="325.5" y="150.0" width="108.0" height="6.8" class="room" fill="#ffffff"/>
+<rect x="1473.0" y="629.3" width="81.0" height="6.8" class="room" fill="#ffffff"/>
+<line x1="1554.0" y1="629.3" x2="1554.0" y2="636.0" class="thin" />
+<line x1="1473.0" y1="629.3" x2="1473.0" y2="636.0" class="thin" />
+<rect x="1313.7" y="629.3" width="27.0" height="6.8" class="room" fill="#ffffff"/>
+<line x1="1340.7" y1="629.3" x2="1340.7" y2="636.0" class="thin" />
+<line x1="1313.7" y1="629.3" x2="1313.7" y2="636.0" class="thin" />
+<rect x="1119.3" y="629.3" width="27.0" height="6.8" class="room" fill="#ffffff"/>
+<line x1="1146.3" y1="629.3" x2="1146.3" y2="636.0" class="thin" />
+<line x1="1119.3" y1="629.3" x2="1119.3" y2="636.0" class="thin" />
+<rect x="976.2" y="629.3" width="27.0" height="6.8" class="room" fill="#ffffff"/>
+<line x1="1003.2" y1="629.3" x2="1003.2" y2="636.0" class="thin" />
+<line x1="976.2" y1="629.3" x2="976.2" y2="636.0" class="thin" />
+<rect x="128.4" y="629.3" width="27.0" height="6.8" class="room" fill="#ffffff"/>
+<line x1="155.4" y1="629.3" x2="155.4" y2="636.0" class="thin" />
+<line x1="128.4" y1="629.3" x2="128.4" y2="636.0" class="thin" />
+<rect x="1562.1" y="629.3" width="29.7" height="6.8" class="room" fill="#ffffff"/>
+<line x1="1591.8" y1="632.6" x2="1562.1" y2="632.6" class="thin" />
+<rect x="1435.2" y="629.3" width="29.7" height="6.8" class="room" fill="#ffffff"/>
+<line x1="1464.9" y1="632.6" x2="1435.2" y2="632.6" class="thin" />
+<rect x="1355.5" y="629.3" width="54.0" height="6.8" class="room" fill="#ffffff"/>
+<line x1="1409.5" y1="632.6" x2="1355.5" y2="632.6" class="thin" />
+<rect x="1239.5" y="629.3" width="59.4" height="6.8" class="room" fill="#ffffff"/>
+<line x1="1298.8" y1="632.6" x2="1239.5" y2="632.6" class="thin" />
+<rect x="1161.2" y="629.3" width="59.4" height="6.8" class="room" fill="#ffffff"/>
+<line x1="1220.5" y1="632.6" x2="1161.2" y2="632.6" class="thin" />
+<rect x="1050.5" y="629.3" width="54.0" height="6.8" class="room" fill="#ffffff"/>
+<line x1="1104.4" y1="632.6" x2="1050.5" y2="632.6" class="thin" />
+<rect x="1581.8" y="548.3" width="18.6" height="2.7" class="part" />
+<rect x="1521.6" y="548.3" width="31.6" height="2.7" class="part" />
+<rect x="1416.3" y="549.6" width="5.4" height="78.8" class="partfire" />
+<rect x="1520.3" y="393.0" width="2.7" height="156.6" class="part" />
+<rect x="1465.7" y="391.6" width="55.9" height="2.7" class="part" />
+<rect x="1419.0" y="391.6" width="18.1" height="2.7" class="part" />
+<rect x="1417.7" y="442.4" width="2.7" height="4.6" class="part" />
+<rect x="1417.7" y="409.2" width="2.7" height="4.6" class="part" />
+<rect x="1416.3" y="511.8" width="5.4" height="37.8" class="partfire" />
+<rect x="1416.3" y="447.0" width="5.4" height="64.8" class="partfire" />
+<rect x="1521.6" y="314.7" width="78.8" height="5.4" class="partfire" />
+<rect x="1417.7" y="317.4" width="2.7" height="75.6" class="part" />
+<rect x="1419.0" y="314.7" width="102.6" height="5.4" class="partfire" />
+<rect x="1406.3" y="407.8" width="12.7" height="2.7" class="part" />
+<rect x="1270.5" y="407.8" width="107.2" height="2.7" class="part" />
+<rect x="1260.5" y="406.5" width="10.0" height="5.4" class="partfire" />
+<rect x="1149.0" y="406.5" width="82.9" height="5.4" class="partfire" />
+<rect x="1109.3" y="407.8" width="39.7" height="2.7" class="part" />
+<rect x="1041.0" y="407.8" width="39.7" height="2.7" class="part" />
+<rect x="1346.1" y="444.3" width="72.9" height="5.4" class="partfire" />
+<rect x="1308.3" y="444.3" width="37.8" height="5.4" class="partfire" />
+<rect x="1230.0" y="444.3" width="78.3" height="5.4" class="partfire" />
+<rect x="1041.0" y="444.3" width="72.9" height="5.4" class="partfire" />
+<rect x="1113.9" y="444.3" width="37.8" height="5.4" class="partfire" />
+<rect x="1151.7" y="444.3" width="78.3" height="5.4" class="partfire" />
+<rect x="1038.3" y="442.4" width="5.4" height="4.6" class="partfire" />
+<rect x="1038.3" y="409.2" width="5.4" height="4.6" class="partfire" />
+<rect x="1267.8" y="317.4" width="5.4" height="91.8" class="partfire" />
+<rect x="1270.5" y="314.7" width="148.5" height="5.4" class="partfire" />
+<rect x="1146.3" y="317.4" width="5.4" height="91.8" class="partfire" />
+<rect x="1149.0" y="314.7" width="121.5" height="5.4" class="partfire" />
+<rect x="1090.4" y="314.7" width="58.6" height="5.4" class="partfire" />
+<rect x="1041.0" y="314.7" width="20.8" height="5.4" class="partfire" />
+<rect x="1038.3" y="317.4" width="5.4" height="91.8" class="partfire" />
+<rect x="1346.1" y="510.5" width="72.9" height="2.7" class="part" />
+<rect x="1344.8" y="623.3" width="2.7" height="5.1" class="part" />
+<rect x="1344.8" y="511.8" width="2.7" height="82.9" class="part" />
+<rect x="1344.8" y="507.2" width="2.7" height="4.6" class="part" />
+<rect x="1344.8" y="447.0" width="2.7" height="31.6" class="part" />
+<rect x="1307.0" y="626.0" width="2.7" height="2.4" class="part" />
+<rect x="1307.0" y="511.8" width="2.7" height="85.6" class="part" />
+<rect x="1307.0" y="447.0" width="2.7" height="64.8" class="part" />
+<rect x="1227.3" y="511.8" width="5.4" height="116.6" class="partfire" />
+<rect x="1227.3" y="447.0" width="5.4" height="64.8" class="partfire" />
+<rect x="1041.0" y="510.5" width="72.9" height="2.7" class="part" />
+<rect x="1112.5" y="623.3" width="2.7" height="5.1" class="part" />
+<rect x="1112.5" y="511.8" width="2.7" height="82.9" class="part" />
+<rect x="1038.3" y="511.8" width="5.4" height="116.6" class="partfire" />
+<rect x="1112.5" y="507.2" width="2.7" height="4.6" class="part" />
+<rect x="1112.5" y="447.0" width="2.7" height="31.6" class="part" />
+<rect x="1038.3" y="447.0" width="5.4" height="64.8" class="partfire" />
+<rect x="1150.3" y="626.0" width="2.7" height="2.4" class="part" />
+<rect x="1150.3" y="511.8" width="2.7" height="85.6" class="part" />
+<rect x="1150.3" y="447.0" width="2.7" height="64.8" class="part" />
+<polygon points="1489.2,579.3 1424.4,579.3 1424.4,557.7 1489.2,557.7" class="furnkey" />
+<polygon points="1463.5,562.0 1450.0,562.0 1450.0,548.0 1463.5,548.0" class="furn" />
+<polygon points="1578.3,626.5 1578.3,575.3 1601.3,575.3 1601.3,626.5" class="furn" />
+<polygon points="1572.9,611.7 1551.3,611.7 1551.3,590.1 1572.9,590.1" class="furn" />
+<polygon points="1521.6,533.4 1489.2,533.4 1489.2,409.2 1521.6,409.2" class="furnkey" />
+<polygon points="1455.5,544.2 1417.7,544.2 1417.7,501.0 1455.5,501.0" class="furnkey" />
+<polygon points="1601.3,517.7 1558.0,517.7 1558.0,496.1 1601.3,496.1" class="furn" />
+<polygon points="1601.3,495.1 1558.0,495.1 1558.0,473.5 1601.3,473.5" class="furn" />
+<polygon points="1574.3,516.9 1587.8,516.9 1587.8,531.0 1574.3,531.0" class="furn" />
+<polygon points="1587.8,474.3 1574.3,474.3 1574.3,460.2 1587.8,460.2" class="furn" />
+<polygon points="1601.3,447.0 1558.0,447.0 1558.0,425.4 1601.3,425.4" class="furn" />
+<polygon points="1601.3,424.3 1558.0,424.3 1558.0,402.7 1601.3,402.7" class="furn" />
+<polygon points="1574.3,446.2 1587.8,446.2 1587.8,460.2 1574.3,460.2" class="furn" />
+<polygon points="1587.8,403.5 1574.3,403.5 1574.3,389.5 1587.8,389.5" class="furn" />
+<polygon points="1601.3,376.3 1558.0,376.3 1558.0,354.7 1601.3,354.7" class="furn" />
+<polygon points="1601.3,353.6 1558.0,353.6 1558.0,332.0 1601.3,332.0" class="furn" />
+<polygon points="1574.3,375.4 1587.8,375.4 1587.8,389.5 1574.3,389.5" class="furn" />
+<polygon points="1587.8,332.8 1574.3,332.8 1574.3,318.7 1587.8,318.7" class="furn" />
+<polygon points="1508.1,335.0 1443.3,335.0 1443.3,318.8 1508.1,318.8" class="furn" />
+<polygon points="1437.9,337.0 1421.7,337.0 1421.7,319.4 1437.9,319.4" class="furn" />
+<polygon points="1516.2,374.1 1473.0,374.1 1473.0,352.5 1516.2,352.5" class="furn" />
+<polygon points="1498.7,375.2 1512.2,375.2 1512.2,389.2 1498.7,389.2" class="furn" />
+<polygon points="1512.2,351.4 1498.7,351.4 1498.7,337.4 1512.2,337.4" class="furn" />
+<polygon points="1477.0,375.2 1490.5,375.2 1490.5,389.2 1477.0,389.2" class="furn" />
+<polygon points="1490.5,351.4 1477.0,351.4 1477.0,337.4 1490.5,337.4" class="furn" />
+<polygon points="1392.0,318.8 1416.3,318.8 1416.3,359.3 1392.0,359.3" class="furn" />
+<polygon points="1366.3,318.8 1390.7,318.8 1390.7,359.3 1366.3,359.3" class="furn" />
+<polygon points="1339.3,318.8 1363.7,318.8 1363.7,343.0 1339.3,343.0" class="furn" />
+<polygon points="1271.8,318.8 1331.3,318.8 1331.3,383.5 1271.8,383.5" class="furn" />
+<polygon points="1370.4,407.7 1354.2,407.7 1354.2,395.6 1370.4,395.6" class="furn" />
+<polygon points="1350.2,407.7 1334.0,407.7 1334.0,395.6 1350.2,395.6" class="furn" />
+<polygon points="1323.2,407.8 1315.0,407.8 1315.0,394.3 1323.2,394.3" class="furn" />
+<polygon points="1314.5,407.8 1306.4,407.8 1306.4,394.3 1314.5,394.3" class="furn" />
+<polygon points="1305.9,407.8 1297.8,407.8 1297.8,394.3 1305.9,394.3" class="furn" />
+<polygon points="1297.2,407.8 1289.1,407.8 1289.1,394.3 1297.2,394.3" class="furn" />
+<polygon points="1288.6,407.8 1280.5,407.8 1280.5,394.3 1288.6,394.3" class="furn" />
+<polygon points="1385.9,362.8 1377.8,362.8 1377.8,354.7 1385.9,354.7" class="furn" />
+<polygon points="1311.7,362.8 1303.6,362.8 1303.6,354.7 1311.7,354.7" class="furn" />
+<polygon points="1232.7,362.0 1151.7,362.0 1151.7,318.8 1232.7,318.8" class="furnkey" />
+<polygon points="1248.9,376.8 1248.9,341.7 1267.8,341.7 1267.8,376.8" class="furn" />
+<polygon points="1266.5,340.3 1244.8,340.3 1244.8,318.7 1266.5,318.7" class="furnkey" />
+<polygon points="1150.3,390.3 1150.3,368.7 1161.2,368.7 1161.2,390.3" class="furnkey" />
+<polygon points="1213.8,362.8 1205.7,362.8 1205.7,354.7 1213.8,354.7" class="furn" />
+<polygon points="1143.6,341.7 1100.4,341.7 1100.4,320.1 1143.6,320.1" class="furn" />
+<polygon points="1115.3,344.1 1128.8,344.1 1128.8,358.2 1115.3,358.2" class="furn" />
+<polygon points="1124.7,403.8 1124.7,360.6 1146.3,360.6 1146.3,403.8" class="furn" />
+<polygon points="1122.3,375.4 1122.3,388.9 1108.2,388.9 1108.2,375.4" class="furn" />
+<polygon points="1042.3,380.9 1042.3,332.3 1055.8,332.3 1055.8,380.9" class="furn" />
+<polygon points="1059.9,406.5 1043.7,406.5 1043.7,384.9 1059.9,384.9" class="furn" />
+<polygon points="1400.1,584.7 1356.9,584.7 1356.9,530.7 1400.1,530.7" class="furn" />
+<polygon points="1401.5,587.4 1401.5,544.2 1417.7,544.2 1417.7,587.4" class="furn" />
+<polygon points="1416.3,507.8 1392.0,507.8 1392.0,483.5 1416.3,483.5" class="furn" />
+<polygon points="1415.0,466.6 1404.2,466.6 1404.2,449.0 1415.0,449.0" class="furn" />
+<polygon points="1367.7,449.0 1383.9,449.0 1383.9,461.2 1367.7,461.2" class="furn" />
+<polygon points="1363.7,464.6 1347.5,464.6 1347.5,448.4 1363.7,448.4" class="furn" />
+<polygon points="1404.8,480.2 1396.7,480.2 1396.7,472.1 1404.8,472.1" class="furn" />
+<polygon points="1368.4,480.2 1360.3,480.2 1360.3,472.1 1368.4,472.1" class="furn" />
+<polygon points="1332.7,474.0 1332.7,452.4 1344.9,452.4 1344.9,474.0" class="furn" />
+<polygon points="1278.6,614.4 1235.4,614.4 1235.4,592.8 1278.6,592.8" class="furn" />
+<polygon points="1250.3,615.2 1263.8,615.2 1263.8,629.3 1250.3,629.3" class="furn" />
+<polygon points="1263.8,589.0 1250.3,589.0 1250.3,575.0 1263.8,575.0" class="furn" />
+<polygon points="1230.7,569.9 1230.7,518.5 1253.6,518.5 1253.6,569.9" class="furn" />
+<polygon points="1305.6,464.6 1240.8,464.6 1240.8,448.4 1305.6,448.4" class="furn" />
+<polygon points="1230.7,482.1 1230.7,465.9 1248.2,465.9 1248.2,482.1" class="furn" />
+<polygon points="1103.1,584.7 1059.9,584.7 1059.9,530.7 1103.1,530.7" class="furn" />
+<polygon points="1058.6,544.2 1058.6,587.4 1042.3,587.4 1042.3,544.2" class="furn" />
+<polygon points="1068.0,507.8 1043.7,507.8 1043.7,483.5 1068.0,483.5" class="furn" />
+<polygon points="1055.8,466.6 1045.1,466.6 1045.1,449.0 1055.8,449.0" class="furn" />
+<polygon points="1076.1,449.0 1092.3,449.0 1092.3,461.2 1076.1,461.2" class="furn" />
+<polygon points="1112.6,464.6 1096.3,464.6 1096.3,448.4 1112.6,448.4" class="furn" />
+<polygon points="1099.7,480.2 1091.6,480.2 1091.6,472.1 1099.7,472.1" class="furn" />
+<polygon points="1063.3,480.2 1055.2,480.2 1055.2,472.1 1063.3,472.1" class="furn" />
+<polygon points="1127.3,452.4 1127.3,474.0 1115.1,474.0 1115.1,452.4" class="furn" />
+<polygon points="1224.6,614.4 1181.4,614.4 1181.4,592.8 1224.6,592.8" class="furn" />
+<polygon points="1196.3,615.2 1209.8,615.2 1209.8,629.3 1196.3,629.3" class="furn" />
+<polygon points="1209.8,589.0 1196.3,589.0 1196.3,575.0 1209.8,575.0" class="furn" />
+<polygon points="1229.3,518.5 1229.3,569.9 1206.4,569.9 1206.4,518.5" class="furn" />
+<polygon points="1219.2,464.6 1154.4,464.6 1154.4,448.4 1219.2,448.4" class="furn" />
+<polygon points="1229.3,465.9 1229.3,482.1 1211.8,482.1 1211.8,465.9" class="furn" />
+<polygon points="1479.8,314.2 1458.2,314.2 1458.2,281.8 1479.8,281.8" class="furn" />
+<polygon points="1456.8,314.2 1435.2,314.2 1435.2,281.8 1456.8,281.8" class="furn" />
+<polygon points="1433.8,314.2 1412.3,314.2 1412.3,281.8 1433.8,281.8" class="furn" />
+<polygon points="1410.9,314.2 1389.3,314.2 1389.3,281.8 1410.9,281.8" class="furn" />
+<polygon points="1388.0,314.2 1366.3,314.2 1366.3,281.8 1388.0,281.8" class="furn" />
+<polygon points="1365.0,314.2 1343.4,314.2 1343.4,281.8 1365.0,281.8" class="furn" />
+<polygon points="1342.0,314.2 1320.5,314.2 1320.5,281.8 1342.0,281.8" class="furn" />
+<polygon points="1319.1,314.2 1297.5,314.2 1297.5,281.8 1319.1,281.8" class="furn" />
+<polygon points="1296.2,314.2 1274.5,314.2 1274.5,281.8 1296.2,281.8" class="furn" />
+<polygon points="1273.2,314.2 1251.6,314.2 1251.6,281.8 1273.2,281.8" class="furn" />
+<polygon points="1250.3,314.2 1228.7,314.2 1228.7,281.8 1250.3,281.8" class="furn" />
+<polygon points="1227.3,314.2 1205.7,314.2 1205.7,281.8 1227.3,281.8" class="furn" />
+<polygon points="1204.3,314.2 1182.8,314.2 1182.8,281.8 1204.3,281.8" class="furn" />
+<polygon points="1181.4,314.2 1159.8,314.2 1159.8,281.8 1181.4,281.8" class="furn" />
+<polygon points="1158.4,314.2 1136.8,314.2 1136.8,281.8 1158.4,281.8" class="furn" />
+<polygon points="1135.5,314.2 1113.9,314.2 1113.9,281.8 1135.5,281.8" class="furn" />
+<polygon points="1112.5,314.2 1091.0,314.2 1091.0,281.8 1112.5,281.8" class="furn" />
+<polygon points="1479.8,280.4 1458.2,280.4 1458.2,248.0 1479.8,248.0" class="furn" />
+<polygon points="1456.8,280.4 1435.2,280.4 1435.2,248.0 1456.8,248.0" class="furn" />
+<polygon points="1433.8,280.4 1412.3,280.4 1412.3,248.0 1433.8,248.0" class="furn" />
+<polygon points="1410.9,280.4 1389.3,280.4 1389.3,248.0 1410.9,248.0" class="furn" />
+<polygon points="1388.0,280.4 1366.3,280.4 1366.3,248.0 1388.0,248.0" class="furn" />
+<polygon points="1365.0,280.4 1343.4,280.4 1343.4,248.0 1365.0,248.0" class="furn" />
+<polygon points="1342.0,280.4 1320.5,280.4 1320.5,248.0 1342.0,248.0" class="furn" />
+<polygon points="1319.1,280.4 1297.5,280.4 1297.5,248.0 1319.1,248.0" class="furn" />
+<polygon points="1296.2,280.4 1274.5,280.4 1274.5,248.0 1296.2,248.0" class="furn" />
+<polygon points="1273.2,280.4 1251.6,280.4 1251.6,248.0 1273.2,248.0" class="furn" />
+<polygon points="1250.3,280.4 1228.7,280.4 1228.7,248.0 1250.3,248.0" class="furn" />
+<polygon points="1227.3,280.4 1205.7,280.4 1205.7,248.0 1227.3,248.0" class="furn" />
+<polygon points="1204.3,280.4 1182.8,280.4 1182.8,248.0 1204.3,248.0" class="furn" />
+<polygon points="1181.4,280.4 1159.8,280.4 1159.8,248.0 1181.4,248.0" class="furn" />
+<polygon points="1158.4,280.4 1136.8,280.4 1136.8,248.0 1158.4,248.0" class="furn" />
+<polygon points="1135.5,280.4 1113.9,280.4 1113.9,248.0 1135.5,248.0" class="furn" />
+<polygon points="1043.7,312.0 989.7,312.0 989.7,290.4 1043.7,290.4" class="furn" />
+<polygon points="978.9,312.0 924.9,312.0 924.9,290.4 978.9,290.4" class="furn" />
+<polygon points="919.5,312.0 870.9,312.0 870.9,298.5 919.5,298.5" class="furn" />
+<polygon points="1602.6,305.2 1602.6,280.9 1605.8,280.9 1605.8,305.2" class="furn" />
+<polygon points="891.1,507.8 891.1,434.9 920.9,434.9 920.9,507.8" class="furn" />
+<polygon points="891.1,432.2 891.1,359.3 920.9,359.3 920.9,432.2" class="furn" />
+<polygon points="861.4,507.8 861.4,434.9 891.1,434.9 891.1,507.8" class="furn" />
+<polygon points="861.4,432.2 861.4,359.3 891.1,359.3 891.1,432.2" class="furn" />
+<polygon points="650.9,507.8 650.9,434.9 680.5,434.9 680.5,507.8" class="furn" />
+<polygon points="650.9,432.2 650.9,359.3 680.5,359.3 680.5,432.2" class="furn" />
+<polygon points="621.2,507.8 621.2,434.9 650.8,434.9 650.8,507.8" class="furn" />
+<polygon points="621.2,432.2 621.2,359.3 650.8,359.3 650.8,432.2" class="furn" />
+<polygon points="502.4,507.8 502.4,434.9 532.0,434.9 532.0,507.8" class="furn" />
+<polygon points="502.4,432.2 502.4,359.3 532.0,359.3 532.0,432.2" class="furn" />
+<polygon points="472.7,507.8 472.7,434.9 502.3,434.9 502.3,507.8" class="furn" />
+<polygon points="472.7,432.2 472.7,359.3 502.3,359.3 502.3,432.2" class="furn" />
+<polygon points="245.9,507.8 245.9,434.9 275.5,434.9 275.5,507.8" class="furn" />
+<polygon points="245.9,432.2 245.9,359.3 275.5,359.3 275.5,432.2" class="furn" />
+<polygon points="216.2,507.8 216.2,434.9 245.8,434.9 245.8,507.8" class="furn" />
+<polygon points="216.2,432.2 216.2,359.3 245.8,359.3 245.8,432.2" class="furn" />
+<polygon points="102.8,507.8 102.8,434.9 132.4,434.9 132.4,507.8" class="furn" />
+<polygon points="102.8,432.2 102.8,359.3 132.4,359.3 132.4,432.2" class="furn" />
+<polygon points="1001.8,633.8 977.6,633.8 977.6,630.6 1001.8,630.6" class="furn" />
+<polygon points="154.1,633.8 129.8,633.8 129.8,630.6 154.1,630.6" class="furn" />
+<polygon points="680.5,194.6 607.6,194.6 607.6,164.9 680.5,164.9" class="furn" />
+<polygon points="605.0,194.6 532.0,194.6 532.0,164.9 605.0,164.9" class="furn" />
+<polygon points="529.4,194.6 456.5,194.6 456.5,164.9 529.4,164.9" class="furn" />
+<polygon points="308.0,194.6 235.0,194.6 235.0,164.9 308.0,164.9" class="furn" />
+<polygon points="232.4,194.6 159.5,194.6 159.5,164.9 232.4,164.9" class="furn" />
+<polygon points="818.3,152.2 842.5,152.2 842.5,155.4 818.3,155.4" class="furn" />
+<line x1="1521.6" y1="524.5" x2="1489.2" y2="524.5" class="door" />
+<line x1="1521.6" y1="515.7" x2="1489.2" y2="515.7" class="door" />
+<line x1="1521.6" y1="506.8" x2="1489.2" y2="506.8" class="door" />
+<line x1="1521.6" y1="497.9" x2="1489.2" y2="497.9" class="door" />
+<line x1="1521.6" y1="489.0" x2="1489.2" y2="489.0" class="door" />
+<line x1="1521.6" y1="480.2" x2="1489.2" y2="480.2" class="door" />
+<line x1="1521.6" y1="471.3" x2="1489.2" y2="471.3" class="door" />
+<line x1="1521.6" y1="462.4" x2="1489.2" y2="462.4" class="door" />
+<line x1="1521.6" y1="453.6" x2="1489.2" y2="453.6" class="door" />
+<line x1="1521.6" y1="444.7" x2="1489.2" y2="444.7" class="door" />
+<line x1="1521.6" y1="435.8" x2="1489.2" y2="435.8" class="door" />
+<line x1="1521.6" y1="426.9" x2="1489.2" y2="426.9" class="door" />
+<line x1="1521.6" y1="418.1" x2="1489.2" y2="418.1" class="door" />
+<line x1="1535.1" y1="632.2" x2="1535.1" y2="589.0" class="door" />
+<path d="M 1535.1 589.0 A 43.2 43.2 0 0 0 1491.9 632.2" class="door" stroke-dasharray="3 2"/>
+<line x1="1339.3" y1="632.2" x2="1339.3" y2="607.9" class="door" />
+<path d="M 1339.3 607.9 A 24.3 24.3 0 0 0 1315.1 632.2" class="door" stroke-dasharray="3 2"/>
+<line x1="1144.9" y1="632.2" x2="1144.9" y2="607.9" class="door" />
+<path d="M 1144.9 607.9 A 24.3 24.3 0 0 0 1120.7 632.2" class="door" stroke-dasharray="3 2"/>
+<line x1="1579.7" y1="549.6" x2="1579.7" y2="525.3" class="door" />
+<path d="M 1579.7 525.3 A 24.3 24.3 0 0 0 1555.3 549.6" class="door" stroke-dasharray="3 2"/>
+<line x1="1463.5" y1="393.0" x2="1463.5" y2="368.7" class="door" />
+<path d="M 1463.5 368.7 A 24.3 24.3 0 0 0 1439.3 393.0" class="door" stroke-dasharray="3 2"/>
+<line x1="1419.0" y1="440.3" x2="1443.3" y2="440.3" class="door" />
+<path d="M 1443.3 440.3 A 24.3 24.3 0 0 0 1419.0 415.9" class="door" stroke-dasharray="3 2"/>
+<line x1="1404.2" y1="409.2" x2="1404.2" y2="384.9" class="door" />
+<path d="M 1404.2 384.9 A 24.3 24.3 0 0 0 1379.8 409.2" class="door" stroke-dasharray="3 2"/>
+<line x1="1258.3" y1="409.2" x2="1258.3" y2="384.9" class="door" />
+<path d="M 1258.3 384.9 A 24.3 24.3 0 0 0 1234.0 409.2" class="door" stroke-dasharray="3 2"/>
+<line x1="1107.2" y1="409.2" x2="1107.2" y2="384.9" class="door" />
+<path d="M 1107.2 384.9 A 24.3 24.3 0 0 0 1082.8 409.2" class="door" stroke-dasharray="3 2"/>
+<line x1="1041.0" y1="440.3" x2="1065.3" y2="440.3" class="door" />
+<path d="M 1065.3 440.3 A 24.3 24.3 0 0 0 1041.0 415.9" class="door" stroke-dasharray="3 2"/>
+<line x1="1088.3" y1="317.4" x2="1088.3" y2="293.1" class="door" />
+<path d="M 1088.3 293.1 A 24.3 24.3 0 0 0 1064.0 317.4" class="door" stroke-dasharray="3 2"/>
+<line x1="1346.1" y1="621.1" x2="1370.4" y2="621.1" class="door" />
+<path d="M 1370.4 621.1 A 24.3 24.3 0 0 0 1346.1 596.9" class="door" stroke-dasharray="3 2"/>
+<line x1="1346.1" y1="505.1" x2="1370.4" y2="505.1" class="door" />
+<path d="M 1370.4 505.1 A 24.3 24.3 0 0 0 1346.1 480.8" class="door" stroke-dasharray="3 2"/>
+<line x1="1308.3" y1="623.9" x2="1332.6" y2="623.9" class="door" />
+<path d="M 1332.6 623.9 A 24.3 24.3 0 0 0 1308.3 599.5" class="door" stroke-dasharray="3 2"/>
+<line x1="1113.9" y1="621.1" x2="1138.2" y2="621.1" class="door" />
+<path d="M 1138.2 621.1 A 24.3 24.3 0 0 0 1113.9 596.9" class="door" stroke-dasharray="3 2"/>
+<line x1="1113.9" y1="505.1" x2="1138.2" y2="505.1" class="door" />
+<path d="M 1138.2 505.1 A 24.3 24.3 0 0 0 1113.9 480.8" class="door" stroke-dasharray="3 2"/>
+<line x1="1151.7" y1="623.9" x2="1176.0" y2="623.9" class="door" />
+<path d="M 1176.0 623.9 A 24.3 24.3 0 0 0 1151.7 599.5" class="door" stroke-dasharray="3 2"/>
+<text x="1513.5" y="590.8" class="lblrm" text-anchor="middle" style="font-size:11.5px" >Recepce a vstup</text>
+<text x="1513.5" y="602.3" class="lblar" text-anchor="middle" style="font-size:9.5px" >22,4 m²</text>
+<text x="1470.3" y="469.3" class="lblrm" text-anchor="middle" style="font-size:8px" >Schodiště a výtah</text>
+<text x="1470.3" y="477.3" class="lblar" text-anchor="middle" style="font-size:7.5px" >22,0 m²</text>
+<text x="1564.8" y="431.5" class="lblrm" text-anchor="middle" style="font-size:9.5px" >Kanceláře 1P</text>
+<text x="1564.8" y="441.0" class="lblar" text-anchor="middle" style="font-size:7.5px" >27,5 m²</text>
+<text x="1470.3" y="353.2" class="lblrm" text-anchor="middle" style="font-size:11.5px" >Kuchyňka</text>
+<text x="1470.3" y="364.7" class="lblar" text-anchor="middle" style="font-size:9.5px" >10,6 m²</text>
+<text x="1230.0" y="426.1" class="lblrm" text-anchor="middle" style="font-size:11.5px" >Chodba do skladu</text>
+<text x="1230.0" y="437.6" class="lblar" text-anchor="middle" style="font-size:9.5px" >19,6 m²</text>
+<text x="1344.8" y="361.3" class="lblrm" text-anchor="middle" style="font-size:11.5px" >Šatna, sprcha a WC</text>
+<text x="1344.8" y="372.8" class="lblar" text-anchor="middle" style="font-size:9.5px" >18,7 m²</text>
+<text x="1209.8" y="361.3" class="lblrm" text-anchor="middle" style="font-size:9.5px" >Technická místnost</text>
+<text x="1209.8" y="370.8" class="lblar" text-anchor="middle" style="font-size:7.5px" >15,3 m²</text>
+<text x="1095.0" y="361.3" class="lblrm" text-anchor="middle" style="font-size:11.5px" >Expedice</text>
+<text x="1095.0" y="372.8" class="lblar" text-anchor="middle" style="font-size:9.5px" >13,6 m²</text>
+<text x="1382.5" y="565.6" class="lblrm" text-anchor="middle" style="font-size:11.5px" >Ložnice</text>
+<text x="1382.5" y="578.2" class="lblrm" text-anchor="middle" style="font-size:11.5px" >byt 1</text>
+<text x="1382.5" y="589.7" class="lblar" text-anchor="middle" style="font-size:9.5px" >12,4 m²</text>
+<text x="1382.5" y="473.0" class="lblrm" text-anchor="middle" style="font-size:8px" >Koupelna a WC</text>
+<text x="1382.5" y="481.8" class="lblrm" text-anchor="middle" style="font-size:8px" >byt 1</text>
+<text x="1382.5" y="489.8" class="lblar" text-anchor="middle" style="font-size:7.5px" >6,5 m²</text>
+<text x="1327.2" y="539.5" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 1327.2 541.5)">Předsíň — byt 1</text>
+<text x="1327.2" y="551.0" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 1327.2 541.5)">9,8 m²</text>
+<text x="1269.2" y="567.5" class="lblrm" text-anchor="middle" style="font-size:8px" >Obývací pokoj</text>
+<text x="1269.2" y="576.3" class="lblrm" text-anchor="middle" style="font-size:8px" >byt 1</text>
+<text x="1269.2" y="584.3" class="lblar" text-anchor="middle" style="font-size:7.5px" >13,3 m²</text>
+<text x="1269.2" y="473.0" class="lblrm" text-anchor="middle" style="font-size:8px" >Kuchyňský kout</text>
+<text x="1269.2" y="481.8" class="lblrm" text-anchor="middle" style="font-size:8px" >byt 1</text>
+<text x="1269.2" y="489.8" class="lblar" text-anchor="middle" style="font-size:7.5px" >7,0 m²</text>
+<text x="1077.5" y="565.6" class="lblrm" text-anchor="middle" style="font-size:11.5px" >Ložnice</text>
+<text x="1077.5" y="578.2" class="lblrm" text-anchor="middle" style="font-size:11.5px" >byt 2</text>
+<text x="1077.5" y="589.7" class="lblar" text-anchor="middle" style="font-size:9.5px" >12,4 m²</text>
+<text x="1077.5" y="473.0" class="lblrm" text-anchor="middle" style="font-size:8px" >Koupelna a WC</text>
+<text x="1077.5" y="481.8" class="lblrm" text-anchor="middle" style="font-size:8px" >byt 2</text>
+<text x="1077.5" y="489.8" class="lblar" text-anchor="middle" style="font-size:7.5px" >6,5 m²</text>
+<text x="1132.8" y="539.5" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 1132.8 541.5)">Předsíň — byt 2</text>
+<text x="1132.8" y="551.0" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 1132.8 541.5)">9,8 m²</text>
+<text x="1190.8" y="567.5" class="lblrm" text-anchor="middle" style="font-size:8px" >Obývací pokoj</text>
+<text x="1190.8" y="576.3" class="lblrm" text-anchor="middle" style="font-size:8px" >byt 2</text>
+<text x="1190.8" y="584.3" class="lblar" text-anchor="middle" style="font-size:7.5px" >13,3 m²</text>
+<text x="1190.8" y="473.0" class="lblrm" text-anchor="middle" style="font-size:8px" >Kuchyňský kout</text>
+<text x="1190.8" y="481.8" class="lblrm" text-anchor="middle" style="font-size:8px" >byt 2</text>
+<text x="1190.8" y="489.8" class="lblar" text-anchor="middle" style="font-size:7.5px" >7,0 m²</text>
+<text x="1230.0" y="231.7" class="lblrm" text-anchor="middle" style="font-size:11.5px" >Chystání zásilek</text>
+<text x="1230.0" y="243.2" class="lblar" text-anchor="middle" style="font-size:9.5px" >173,6 m²</text>
+<text x="568.5" y="474.7" class="lblrm" text-anchor="middle" style="font-size:11.5px" >Sklad</text>
+<text x="568.5" y="486.2" class="lblar" text-anchor="middle" style="font-size:9.5px" >413,0 m²</text>
+<text x="474.0" y="231.7" class="lblrm" text-anchor="middle" style="font-size:11.5px" >Sklad — severní pruh</text>
+<text x="474.0" y="243.2" class="lblar" text-anchor="middle" style="font-size:9.5px" >173,6 m²</text>
+<line x1="1608.0" y1="692.0" x2="1419.0" y2="692.0" class="dim" />
+<line x1="1608.0" y1="688.0" x2="1608.0" y2="696.0" class="dim" />
+<line x1="1419.0" y1="688.0" x2="1419.0" y2="696.0" class="dim" />
+<text x="1513.5" y="687.0" class="dimt" text-anchor="middle">7,00</text>
+<line x1="1419.0" y1="692.0" x2="1230.0" y2="692.0" class="dim" />
+<line x1="1419.0" y1="688.0" x2="1419.0" y2="696.0" class="dim" />
+<line x1="1230.0" y1="688.0" x2="1230.0" y2="696.0" class="dim" />
+<text x="1324.5" y="687.0" class="dimt" text-anchor="middle">7,00</text>
+<line x1="1230.0" y1="692.0" x2="1041.0" y2="692.0" class="dim" />
+<line x1="1230.0" y1="688.0" x2="1230.0" y2="696.0" class="dim" />
+<line x1="1041.0" y1="688.0" x2="1041.0" y2="696.0" class="dim" />
+<text x="1135.5" y="687.0" class="dimt" text-anchor="middle">7,00</text>
+<line x1="1041.0" y1="692.0" x2="852.0" y2="692.0" class="dim" />
+<line x1="1041.0" y1="688.0" x2="1041.0" y2="696.0" class="dim" />
+<line x1="852.0" y1="688.0" x2="852.0" y2="696.0" class="dim" />
+<text x="946.5" y="687.0" class="dimt" text-anchor="middle">7,00</text>
+<line x1="852.0" y1="692.0" x2="663.0" y2="692.0" class="dim" />
+<line x1="852.0" y1="688.0" x2="852.0" y2="696.0" class="dim" />
+<line x1="663.0" y1="688.0" x2="663.0" y2="696.0" class="dim" />
+<text x="757.5" y="687.0" class="dimt" text-anchor="middle">7,00</text>
+<line x1="663.0" y1="692.0" x2="474.0" y2="692.0" class="dim" />
+<line x1="663.0" y1="688.0" x2="663.0" y2="696.0" class="dim" />
+<line x1="474.0" y1="688.0" x2="474.0" y2="696.0" class="dim" />
+<text x="568.5" y="687.0" class="dimt" text-anchor="middle">7,00</text>
+<line x1="474.0" y1="692.0" x2="285.0" y2="692.0" class="dim" />
+<line x1="474.0" y1="688.0" x2="474.0" y2="696.0" class="dim" />
+<line x1="285.0" y1="688.0" x2="285.0" y2="696.0" class="dim" />
+<text x="379.5" y="687.0" class="dimt" text-anchor="middle">7,00</text>
+<line x1="285.0" y1="692.0" x2="96.0" y2="692.0" class="dim" />
+<line x1="285.0" y1="688.0" x2="285.0" y2="696.0" class="dim" />
+<line x1="96.0" y1="688.0" x2="96.0" y2="696.0" class="dim" />
+<text x="190.5" y="687.0" class="dimt" text-anchor="middle">7,00</text>
+<line x1="1608.0" y1="718.0" x2="96.0" y2="718.0" class="dim" />
+<line x1="1608.0" y1="714.0" x2="1608.0" y2="722.0" class="dim" />
+<line x1="96.0" y1="714.0" x2="96.0" y2="722.0" class="dim" />
+<text x="852.0" y="713.0" class="dimt" text-anchor="middle">56,00</text>
+<line x1="2104.3" y1="636.0" x2="2104.3" y2="150.0" class="dim" />
+<line x1="2100.3" y1="636.0" x2="2108.3" y2="636.0" class="dim" />
+<line x1="2100.3" y1="150.0" x2="2108.3" y2="150.0" class="dim" />
+<text x="2098.3" y="393.0" class="dimt" text-anchor="middle" transform="rotate(-90 2098.3 393.0)">18,00</text>
+<text x="609.0" y="670.0" class="lblsm" text-anchor="middle">JIH — vstupy do kanceláří a bytů, únik ze skladu (3 m od hranice)</text>
+<text x="609.0" y="138.0" class="lblsm" text-anchor="middle">SEVER — dvůr, dvoje vrata v úrovni terénu</text>
+<text x="1616.0" y="138.0" class="lblsm" text-anchor="end">VÝCHOD — prosklení a vrata doku</text>
+<text x="88.0" y="138.0" class="lblsm" >ZÁPAD — koncový štít</text>
+<line x1="62.0" y1="214.8" x2="1630.0" y2="214.8" class="dim" stroke-dasharray="12 4 3 4" stroke-width="1.4"/>
+<text x="1634.0" y="209.8" class="axis" >A</text>
+<text x="58.0" y="209.8" class="axis" text-anchor="end">A</text>
+<line x1="946.5" y1="126.0" x2="946.5" y2="658.0" class="dim" stroke-dasharray="12 4 3 4" stroke-width="1.4"/>
+<text x="951.5" y="124.0" class="axis" >B</text>
+<text x="951.5" y="670.0" class="axis" >B</text>
+<circle cx="50.0" cy="172.0" r="15.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<polygon points="50.0,152.0 45.5,178.8 50.0,172.8 54.5,178.8" class="wall" />
+<text x="50.0" y="148.0" class="axis" text-anchor="middle">S</text>
+<rect x="96.0" y="752.0" width="16.0" height="9.0" class="wall" />
+<text x="117.0" y="760.0" class="lblsm" >obvodový plášť</text>
+<rect x="207.0" y="752.0" width="16.0" height="9.0" class="part" />
+<text x="228.0" y="760.0" class="lblsm" >příčka</text>
+<rect x="278.0" y="752.0" width="16.0" height="9.0" class="partfire" />
+<text x="299.0" y="760.0" class="lblsm" >požárně dělicí konstrukce</text>
+<rect x="444.0" y="752.0" width="16.0" height="9.0" class="glassw" />
+<text x="465.0" y="760.0" class="lblsm" >prosklení</text>
+<line x1="40.0" y1="790.0" x2="2139.3" y2="790.0" class="frame" />
+<text x="40.0" y="814.0" class="ttl" >BUDOVA 1P — studie dispozice · F — CELÁ HALA S DOKEM</text>
+<text x="40.0" y="832.0" class="sub" >PŮDORYS PŘÍZEMÍ (± 0,000) · vodorovný řez v úrovni +1,20 m</text>
+<text x="40.0" y="847.0" class="sub" >Pozemek: ul. Kouřimského, Pelhřimov — nová odbočka mezi Optokonem a Wehou</text>
+<text x="40.0" y="862.0" class="sub" >Generováno ze src/spec.js · 28. 12. 2026 · 18 × 56 m, rastr 7 m</text>
+<text x="40.0" y="877.0" class="warn" >NENÍ projektová dokumentace — nástroj na hledání poměrů ploch před zadáním projektantovi.</text>
+<text x="2139.3" y="780.0" class="sub" text-anchor="end">přízemí 1008 m² · světlá výška 3,00 m</text>
+<rect x="1869.3" y="852.0" width="67.5" height="6.0" class="frame" />
+<rect x="1936.8" y="852.0" width="67.5" height="6.0" class="wall" />
+<rect x="2004.3" y="852.0" width="67.5" height="6.0" class="frame" />
+<rect x="2071.8" y="852.0" width="67.5" height="6.0" class="wall" />
+<text x="1869.3" y="869.0" class="dimt" >0</text>
+<text x="2139.3" y="869.0" class="dimt" text-anchor="end">10 m</text>
+</svg>

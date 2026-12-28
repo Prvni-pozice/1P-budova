@@ -20,6 +20,8 @@ import { spawnSync } from 'node:child_process'
 import { TYPES, area, levelBase, roofY, ridgeY } from './src/spec.js'
 import { openingsFor, partitionsFor, pvLayout } from './src/building.js'
 import { FURN, fitoutAll } from './src/fitout.js'
+import { sweptArea, rampY, rampPoly } from './src/yard.js'
+import { RIG_LENGTH } from './src/truck.js'
 import { VARIANTS, variantFromArgv } from './src/variants.js'
 
 // Bez argumentu se vygenerují obě verze — každá ve vlastním procesu, protože
@@ -40,7 +42,7 @@ if (S.kind === 'village') {
   process.exit(0)
 }
 const OUT = VARIANT.id === VARIANTS[0].id ? 'plans' : `plans/${VARIANT.id}`
-const DATE = S.site?.parcel ? '7. 9. 2026' : '23. 8. 2026'
+const DATE = S.bay ? '28. 12. 2026' : S.site?.parcel ? '7. 9. 2026' : '23. 8. 2026'
 const LOC = 'Pozemek: ul. Kouřimského, Pelhřimov — nová odbočka mezi Optokonem a Wehou'
 
 // ---------------------------------------------------------------- pomocníci
@@ -154,10 +156,13 @@ function titleBlock(d, { name, note, scaleBar, sc }) {
   }
 }
 
-function northArrow(d, x, y, r = 15) {
+function northArrow(d, x, y, r = 15, deg = 0) {
+  const [c, s] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)]
+  const at = (u, v) => [x + u * c - v * s, y + u * s + v * c]        // natočení po směru hodin
   d.circle(x, y, r, 'fill="#fff" stroke="#2b2f36" stroke-width="1"')
-  d.poly([[x, y - r - 5], [x - 4.5, y + r * 0.45], [x, y + r * 0.05], [x + 4.5, y + r * 0.45]], 'wall')
-  d.text(x, y - r - 9, 'S', 'axis', 'text-anchor="middle"')
+  d.poly([at(0, -r - 5), at(-4.5, r * 0.45), at(0, r * 0.05), at(4.5, r * 0.45)], 'wall')
+  const [tx, ty] = at(0, -r - 11)
+  d.text(tx, ty + (deg ? 3 : 2), 'S', 'axis', 'text-anchor="middle"')
 }
 
 /** Kótovací řetězec podél osy. */
@@ -185,7 +190,7 @@ function dimChain(d, vals, map, fixed, horizontal) {
  * nestačí, zalomí se na pomlčce (Šatna + sprchy — dámy). V úzké místnosti
  * se celý otočí na výšku.
  */
-function roomLabel(d, cx, cy, name, sub, wpx) {
+function roomLabel(d, cx, cy, name, sub, wpx, hpx) {
   const rot = wpx < 70 ? `transform="rotate(-90 ${co(cx)} ${co(cy)})"` : ''
   let lines = [name]
   let fs = 11.5
@@ -193,16 +198,12 @@ function roomLabel(d, cx, cy, name, sub, wpx) {
   // napevno a „Dětský pokoj — byt C" v nudli 4,67 m prošlo o chlup pod
   // limitem — popisky sousedních bytů se pak v půdorysu patra překrývaly.
   const width = (s, size) => s.length * size * 0.60
-  const fits = (ls, size) => Math.max(...ls.map((l) => width(l, size))) <= wpx * 0.94
-  if (!rot) {
-    if (!fits(lines, fs)) {
-      if (name.includes(' — ')) {
-        lines = name.split(' — ')
-        fs = fits(lines, 11.5) ? 11.5 : fits(lines, 9.5) ? 9.5 : 8
-      } else {
-        fs = fits(lines, 9.5) ? 9.5 : 8
-      }
-    }
+  // otočený popisek má k dispozici hloubku místnosti, ne její šířku
+  const room = rot ? hpx : wpx
+  const fits = (ls, size) => Math.max(...ls.map((l) => width(l, size))) <= room * 0.94
+  if (!fits(lines, fs)) {
+    if (name.includes(' — ')) lines = name.split(' — ')
+    fs = [11.5, 9.5, 8, 6.5].find((k) => fits(lines, k)) ?? 6.5
   }
   const top = cy - 2 - (lines.length - 1) * fs * 0.55
   lines.forEach((l, i) => d.text(cx, top + i * fs * 1.1, l, 'lblrm',
@@ -229,6 +230,7 @@ const fit = fitoutAll(S)
 const items = fit.items
 const parts = partitionsFor(S)
 const southHoles = openingsFor(S, 'south')
+const northHoles = openingsFor(S, 'north')
 const RIDGE = ridgeY(S)
 
 // kusy, které v půdorysu jen dělají nepořádek (stropní / zavěšené na stěně)
@@ -243,10 +245,36 @@ const THROUGH = new Set(['stairs', 'elevator'])
 
 const blockOf = (id) => S.blocks.find((b) => b.id === id)
 
+// Věci, které dřív byly napevno pro verzi A a na výkresech ostatních lhaly
+// (v řezu skladu stála „Jump aréna“, kóty končily na 28 m).
+const GRID = Array.from({ length: Math.round(S.stage1 / S.grid) + 1 }, (_, i) => i * S.grid)
+const TEMP_GABLE = S.length > S.stage1
+const CUT_A = S.bay ? S.bay.axis : 6.0          // podélný řez: u verze F dokem
+const CUT_B = 24.5
+const PIT = S.bay ? S.bay.drop : 0
+const m2 = (lvl) => S.blocks.filter((b) => b.level === lvl || (lvl === 0 && b.level === 'full'))
+  .reduce((a, b) => a + area(b), 0)
+/** Sklon rampy čelního doku v procentech. */
+const rampPct = () => num((S.bay.drop / (S.bay.ramp[1] - S.bay.ramp[0])) * 100, 1)
+/** Hranice pozemku u ulice v místě z (varianta F má skutečný šikmý tvar). */
+function edgeX(z) {
+  const p = S.site.parcel.poly
+  const i = p.findIndex((q, k) => k > 1 && q[1] >= z)
+  return p[i - 1][0] + ((p[i][0] - p[i - 1][0]) * (z - p[i - 1][1])) / (p[i][1] - p[i - 1][1])
+}
+/** Kam až na východ sahá výkres: před průčelí varianty F patří rampa a kamion. */
+const EAST = S.bay ? S.bay.rear - RIG_LENGTH - 0.6 : 0
+/** Bloky proťaté svislou rovinou — z nich se popisuje řez. */
+const cutBlocks = (axis, at) => S.blocks.filter((b) => b[axis + '0'] < at && b[axis + '1'] > at)
+const clearText = (b) => (b.level === 'full' ? 'přes celou výšku' : `sv. v. ${b.level === 1 ? '2,70' : '3,00'}`)
+
 // -------------------------------------------------------------- PŮDORYSY
 
 function plan(level, file, name) {
-  const SC = 27, ML = 96, MR = 165, MT = 92
+  // rozšíření rampy k točně přesahuje severní stěnu, chce víc místa nahoře
+  const SC = 27, ML = 96, MT = S.bay && level === 0 ? 150 : 92
+  const E0 = level === 0 ? EAST : 0
+  const MR = 165 - E0 * SC
   const W = S.stage1 * SC + ML + MR
   const H = S.depth * SC + MT + 250
   const d = new Dwg(W, H)
@@ -282,19 +310,41 @@ function plan(level, file, name) {
     d.circle(X(x), MT - 42, 10, 'fill="#fff" stroke="#2b2f36" stroke-width="1"')
     d.text(X(x), MT - 38, String(i + 1), 'axis', 'text-anchor="middle"')
   }
+  // --- čelní dok: rampa před průčelím, výřez v podlaze a obrys soupravy
+  if (S.bay && level === 0) {
+    const B = S.bay
+    d.poly(rampPoly(B).map(([x, z]) => [X(x), Y(z)]), 'room', 'fill="#ece3cc"')
+    d.rect(X(B.x1), Y(B.z1), (B.x1 - B.x0) * SC, (B.z1 - B.z0) * SC, 'room', 'fill="#ece3cc"')
+    const [za, zb] = [8, S.depth + 3.2]
+    d.line(X(edgeX(za)), Y(za), X(edgeX(zb)), Y(zb), 'dim', 'stroke-dasharray="7 4"')
+    d.text(X(edgeX(za)) + 4, Y(za) + 14, 'hranice pozemku / ulice', 'lblsm', 'text-anchor="end"')
+    d.rect(X(B.rear), Y(B.axis + 1.275), RIG_LENGTH * SC, 2.55 * SC, 'furnkey')
+    d.line(X(B.rear - 13.6), Y(B.axis + 1.275), X(B.rear - 13.6), Y(B.axis - 1.275), 'door')
+    d.text(X(-6.3), Y(B.axis) + 3, `souprava ${num(RIG_LENGTH)} m`, 'lbl', 'text-anchor="middle"')
+    d.text(X(-5.2), Y(B.z0) + 16, `rampa ${rampPct()} %: 0,00 → −${num(B.drop)} m`, 'lblsm', 'text-anchor="middle"')
+  }
+
   for (const [z, t] of [[0, 'A'], [S.depth, 'B']]) {
-    d.circle(X(0) + 46, Y(z), 10, 'fill="#fff" stroke="#2b2f36" stroke-width="1"')
-    d.text(X(0) + 46, Y(z) + 4, t, 'axis', 'text-anchor="middle"')
+    d.circle(X(E0) + 46, Y(z), 10, 'fill="#fff" stroke="#2b2f36" stroke-width="1"')
+    d.text(X(E0) + 46, Y(z) + 4, t, 'axis', 'text-anchor="middle"')
   }
 
   // --- obvodový plášť
   const t = S.wall
   d.rect(X(S.stage1), Y(S.depth), S.stage1 * SC, t * SC, 'wall')             // sever — slepá
   d.rect(X(S.stage1), Y(t), S.stage1 * SC, t * SC, 'wall')                   // jih
-  d.rect(X(t), Y(S.depth), t * SC, S.depth * SC, 'glassw')                   // východ — prosklení
-  d.rect(X(S.stage1), Y(S.depth), t * SC, S.depth * SC, 'walltemp')          // západ — dočasný štít
-  for (let z = 1.5; z < S.depth; z += 1.5) d.line(X(t), Y(z), X(0), Y(z), 'thin')
+  const [g0, g1] = S.eastGlass ?? [0, S.depth]
+  d.rect(X(t), Y(S.depth), t * SC, S.depth * SC, 'wall')                     // východ — plná část
+  d.rect(X(t), Y(g1), t * SC, (g1 - g0) * SC, 'glassw')                      // a prosklení
+  d.rect(X(S.stage1), Y(S.depth), t * SC, S.depth * SC, TEMP_GABLE ? 'walltemp' : 'wall')
+  for (let z = g0 + 1.5; z < g1; z += 1.5) d.line(X(t), Y(z), X(0), Y(z), 'thin')
+  for (const h of openingsFor(S, 'east').filter((o) => o.v0 < cutH && o.v1 > cutH)) {
+    d.rect(X(t), Y(h.x1), t * SC, (h.x1 - h.x0) * SC, 'room', 'fill="#ffffff"')
+  }
 
+  for (const h of northHoles.filter((o) => o.v0 < cutH && o.v1 > cutH)) {
+    d.rect(X(h.x1), Y(S.depth), (h.x1 - h.x0) * SC, t * SC, 'room', 'fill="#ffffff"')
+  }
   for (const h of southHoles.filter((o) => o.v0 < cutH && o.v1 > cutH)) {
     d.rect(X(h.x1), Y(t), (h.x1 - h.x0) * SC, t * SC, 'room', 'fill="#ffffff"')
     if (h.v0 === 0) {
@@ -367,23 +417,23 @@ function plan(level, file, name) {
   for (const b of S.blocks.filter(inLevel)) {
     const cx = X((b.x0 + b.x1) / 2)
     const cy = b.id === 'arena' ? Y(9) : Y((b.z0 + b.z1) / 2)
-    roomLabel(d, cx, cy, b.name, `${num(area(b), 1)} m²${b.fitout === 'shell' ? ' · shell' : ''}`, (b.x1 - b.x0) * SC)
+    roomLabel(d, cx, cy, b.name, `${num(area(b), 1)} m²${b.fitout === 'shell' ? ' · shell' : ''}`, (b.x1 - b.x0) * SC, (b.z1 - b.z0) * SC)
   }
 
   // --- kóty
-  dimChain(d, [0, 7, 14, 21, 28], X, Y(0) + 56, true)
-  dimChain(d, [0, 28], X, Y(0) + 82, true)
-  dimChain(d, [0, S.depth], Y, X(0) + 90, false)
+  dimChain(d, GRID, X, Y(0) + 56, true)
+  dimChain(d, [0, S.stage1], X, Y(0) + 82, true)
+  dimChain(d, [0, S.depth], Y, X(E0) + 90, false)
 
   // --- světové strany
-  d.text(X(S.stage1 / 2), Y(0) + 34, 'JIH — všechny vstupy a vjezdy', 'lblsm', 'text-anchor="middle"')
-  d.text(X(S.stage1 / 2), Y(S.depth) - 12, 'SEVER — hranice pozemku, slepá stěna bez otvorů', 'lblsm', 'text-anchor="middle"')
-  d.text(X(0) + 8, MT - 12, 'VÝCHOD — prosklené průčelí', 'lblsm', 'text-anchor="end"')
-  d.text(X(S.stage1) - 8, MT - 12, 'ZÁPAD — dočasný štít (etapa 2)', 'lblsm')
+  d.text(X(S.bay ? 37 : S.stage1 / 2), Y(0) + 34, S.bay ? 'JIH — vstupy do kanceláří a bytů, únik ze skladu (3 m od hranice)' : 'JIH — všechny vstupy a vjezdy', 'lblsm', 'text-anchor="middle"')
+  d.text(X(S.bay ? 37 : S.stage1 / 2), Y(S.depth) - 12, S.bay ? 'SEVER — dvůr, dvoje vrata v úrovni terénu' : 'SEVER — hranice pozemku, slepá stěna bez otvorů', 'lblsm', 'text-anchor="middle"')
+  d.text(X(0) + 8, MT - 12, S.bay ? 'VÝCHOD — prosklení a vrata doku' : 'VÝCHOD — prosklené průčelí', 'lblsm', 'text-anchor="end"')
+  d.text(X(S.stage1) - 8, MT - 12, TEMP_GABLE ? 'ZÁPAD — dočasný štít (etapa 2)' : 'ZÁPAD — koncový štít', 'lblsm')
 
   // --- stopy řezů
   if (level === 0) {
-    const zA = 6.0, xB = 24.5
+    const zA = CUT_A, xB = CUT_B
     d.line(X(S.stage1) - 34, Y(zA), X(0) + 22, Y(zA), 'dim', 'stroke-dasharray="12 4 3 4" stroke-width="1.4"')
     d.text(X(0) + 26, Y(zA) - 5, 'A', 'axis')
     d.text(X(S.stage1) - 38, Y(zA) - 5, 'A', 'axis', 'text-anchor="end"')
@@ -398,12 +448,12 @@ function plan(level, file, name) {
     ['part', 'příčka', ''],
     ['partfire', 'požárně dělicí konstrukce', ''],
     ['glassw', 'prosklení', ''],
-    ['walltemp', 'dočasný štít', ''],
+    ...(TEMP_GABLE ? [['walltemp', 'dočasný štít', '']] : []),
     ...(level === 1 ? [['void', 'prostor přes 2 podlaží', '']] : []),
   ])
   titleBlock(d, {
     name: `${name} · vodorovný řez v úrovni +${num(cutH, 2)} m`,
-    note: level === 0 ? 'přízemí 504 m² · světlá výška 3,00 m' : 'patro 308 m² · světlá výška 2,70 m',
+    note: level === 0 ? `přízemí ${num(m2(0), 0)} m² · světlá výška 3,00 m` : `patro ${num(m2(1), 0)} m² · světlá výška 2,70 m`,
     scaleBar: 10, sc: SC,
   })
   writeFileSync(`${OUT}/${file}`, d.toString())
@@ -413,12 +463,12 @@ function plan(level, file, name) {
 // ---------------------------------------------------------------- ŘEZ A–A
 
 function sectionA() {
-  const SC = 27, ML = 96, MR = 285, MT = 76
+  const SC = 27, ML = 96, MR = 285 - EAST * SC, MT = 76
   const HMAX = 9.2
   const W = S.stage1 * SC + ML + MR
-  const H = HMAX * SC + MT + 250
+  const H = (HMAX + PIT) * SC + MT + 250
   const d = new Dwg(W, H)
-  const CUT = 6.0
+  const CUT = CUT_A
   const X = (x) => ML + (S.stage1 - x) * SC
   const Yp = (y) => MT + (HMAX - y) * SC
   const yRoof = roofY(S, CUT)
@@ -434,11 +484,28 @@ function sectionA() {
   }
   d.rect(X(S.stage1), Yp(S.eaves), S.stage1 * SC, S.eaves * SC, 'beyond', 'fill-opacity="0.2"')
 
-  d.rect(X(S.stage1), Yp(0), S.stage1 * SC, 0.2 * SC, 'slab')
-  d.line(X(S.stage1) - 40, Yp(-0.2), X(0) + 40, Yp(-0.2), 'ground')
+  const low = -0.2 - PIT                         // nejnižší bod řezu
+  if (S.bay) {
+    const B = S.bay
+    d.rect(X(S.stage1), Yp(0), (S.stage1 - B.x1) * SC, 0.2 * SC, 'slab')
+    d.poly([[X(B.ramp[0]), Yp(0)], [X(B.x1), Yp(-PIT)], [X(B.x1), Yp(0)], [X(B.x1) - 0.2 * SC, Yp(0)],
+      [X(B.x1) - 0.2 * SC, Yp(low)], [X(B.ramp[0]), Yp(-0.2)]], 'slab')
+    d.line(X(S.stage1) - 40, Yp(-0.2), X(B.x1), Yp(-0.2), 'ground')
+    d.line(X(B.ramp[0]), Yp(0), X(EAST) + 30, Yp(0), 'ground')
+    truckSide(d, X, Yp, SC)
+    d.text(X(-7), Yp(-1.5), `rampa ${rampPct()} %, od ulice k hraně skladu −${num(PIT)} m`, 'lblar', 'text-anchor="middle"')
+    const xb = X(edgeX(B.axis))
+    d.line(xb, Yp(-0.4), xb, Yp(5), 'dim', 'stroke-dasharray="7 4"')
+    d.text(xb, Yp(5.1), 'hranice pozemku', 'lblsm', 'text-anchor="middle"')
+  } else {
+    d.rect(X(S.stage1), Yp(0), S.stage1 * SC, 0.2 * SC, 'slab')
+    d.line(X(S.stage1) - 40, Yp(-0.2), X(0) + 40, Yp(-0.2), 'ground')
+  }
 
-  d.rect(X(S.wall), Yp(S.eaves), S.wall * SC, S.eaves * SC, 'glassw')
-  d.rect(X(S.stage1), Yp(yRoof), S.wall * SC, yRoof * SC, 'walltemp')
+  const eastGate = openingsFor(S, 'east').find((h) => h.x0 < CUT && h.x1 > CUT)
+  if (eastGate) d.rect(X(S.wall), Yp(yRoof), S.wall * SC, (yRoof - eastGate.v1) * SC, 'wall')
+  else d.rect(X(S.wall), Yp(S.eaves), S.wall * SC, S.eaves * SC, 'glassw')
+  d.rect(X(S.stage1), Yp(yRoof), S.wall * SC, yRoof * SC, TEMP_GABLE ? 'walltemp' : 'wall')
   d.rect(X(S.stage1 + 0.4), Yp(yRoof + 0.18), (S.stage1 + 0.8) * SC, 0.18 * SC, 'roof')
 
   for (const b of S.blocks.filter((x) => x.level === 1 && x.z0 <= CUT && x.z1 >= CUT)) {
@@ -449,21 +516,13 @@ function sectionA() {
     d.rect(X(p.at + th / 2), Yp(p.top), th * SC, (p.top - p.base) * SC, p.fire ? 'partfire' : 'part')
   }
 
-  const label = (x, y, t1, t2) => {
-    d.text(X(x), Yp(y), t1, 'lblrm', 'text-anchor="middle"')
-    if (t2) d.text(X(x), Yp(y) + 12, t2, 'lblar', 'text-anchor="middle"')
+  for (const b of cutBlocks('z', CUT)) {
+    const y = b.level === 'full' ? 2.4 : levelBase(S, b.level) + 1.1
+    cutLabel(d, X((b.x0 + b.x1) / 2), Yp(y), b, (b.x1 - b.x0) * SC)
   }
-  label(3.5, 1.1, 'Komunitní prostor', 'sv. v. 3,00')
-  label(10.5, 1.1, 'Lobby / recepce / bar', 'sv. v. 3,00')
-  label(17.5, 2.4, 'Jump aréna', 'přes 2 podlaží · 6,00–7,06')
-  label(24.5, 2.4, 'Sdílená dílna', 'přes 2 podlaží · 6,00–7,06')
-  label(2.9, 4.5, 'Rezerva k pronájmu', 'shell · sv. v. 2,70')
-  label(8.5, 4.5, 'Schodišťové jádro', 'výstup do chodby')
-  label(12.0, 4.5, 'Fitness', 'volné váhy · sv. v. 2,70')
-  d.text(X(6.4), Yp(5.4), 'chodba', 'lblar', 'text-anchor="middle"')
 
   // výškové kóty vpravo
-  const xd = X(0) + 40
+  const xd = X(EAST) + 40
   const lvls = [[0, '± 0,000 — podlaha přízemí'], [S.clearGF, '+ 3,000 — podhled přízemí'],
     [S.clearGF + S.slab, '+ 3,300 — podlaha patra'], [S.eaves, '+ 6,000 — okap'],
     [yRoof, `+ ${num(yRoof, 3)} — podhled střechy v rovině řezu`]]
@@ -476,29 +535,52 @@ function sectionA() {
 
   for (let i = 0; i <= S.stage1 / S.grid; i++) {
     const x = i * S.grid
-    d.line(X(x), MT - 24, X(x), Yp(-0.2), 'grid')
+    d.line(X(x), MT - 24, X(x), Yp(low), 'grid')
     d.circle(X(x), MT - 34, 10, 'fill="#fff" stroke="#2b2f36" stroke-width="1"')
     d.text(X(x), MT - 30, String(i + 1), 'axis', 'text-anchor="middle"')
   }
-  dimChain(d, [0, 7, 14, 21, 28], X, Yp(-0.2) + 46, true)
-  dimChain(d, [0, 28], X, Yp(-0.2) + 72, true)
+  dimChain(d, GRID, X, Yp(low) + 46, true)
+  dimChain(d, [0, S.stage1], X, Yp(low) + 72, true)
 
   d.text(X(S.stage1) - 4, MT - 6, 'ZÁPAD', 'lblsm')
   d.text(X(0) + 4, MT - 6, 'VÝCHOD', 'lblsm', 'text-anchor="end"')
 
-  legend(d, ML, Yp(-0.2) + 116, [
+  legend(d, ML, Yp(low) + 116, [
     ['slab', 'řezaná konstrukce (deska)', ''],
     ['part', 'řezaná příčka', ''],
     ['partfire', 'požárně dělicí', ''],
     ['beyond', 'pohled za rovinou řezu', ''],
   ])
   titleBlock(d, {
-    name: 'ŘEZ A–A · podélný, rovina z = 6,00 m od jižní stěny, pohled k severu',
-    note: 'aréna a dílna přes dvě podlaží · vestavěné patro nad lobby a kancelářemi',
+    name: `ŘEZ A–A · podélný, rovina z = ${num(CUT)} m od jižní stěny, pohled k severu`,
+    note: S.bay ? `čelní dok: návěs zajede ${num(S.bay.rear, 1)} m pod střechu, ložná plocha je v rovině s podlahou skladu` : '',
     scaleBar: 10, sc: SC,
   })
   writeFileSync(`${OUT}/03-rez-A-A.svg`, d.toString())
   return '03-rez-A-A.svg'
+}
+
+/** Popisek v řezu se zmenší na šířku místnosti; kam se nevejde, tam není. */
+function cutLabel(d, x, y, b, wpx) {
+  const name = b.name.split(' — byt')[0]
+  const fs = [11.5, 9.5, 8, 6.5].find((k) => name.length * k * 0.6 <= wpx * 0.96)
+  if (!fs) return
+  d.text(x, y, name, 'lblrm', `text-anchor="middle" style="font-size:${fs}px"`)
+  if (clearText(b).length * 5 <= wpx) d.text(x, y + 12, clearText(b), 'lblar', `text-anchor="middle" style="font-size:${Math.min(9.5, fs)}px"`)
+}
+
+/** Souprava v čelním doku z boku — stejná poloha i náklon jako ve 3D modelu. */
+function truckSide(d, X, Yp, SC) {
+  const { rear, ramp, drop } = S.bay
+  const a = Math.atan2(drop, ramp[1] - ramp[0])
+  // bod soupravy: u = metry od zádě dopředu, v = výška nad vozovkou
+  const P = (u, v) => [X(rear - u * Math.cos(a) + v * Math.sin(a)), Yp(rampY(S.bay, rear) + u * Math.sin(a) + v * Math.cos(a))]
+  const quad = (u0, u1, v0, v1, cls) => d.poly([P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)], cls)
+  quad(0, 13.6, 1.2, 4, 'furnkey')
+  quad(0, 13.6, 1.05, 1.2, 'wall')
+  quad(RIG_LENGTH - 2.3, RIG_LENGTH, 0.8, 3.7, 'furnkey')
+  for (const u of [3.0, 4.3, 5.6, 11.45, 15.25]) d.circle(...P(u, 0.5), 0.5 * SC, 'fill="#4a505a" stroke="#2b2f36"')
+  d.text(...P(6.8, 2.5), `souprava ${num(RIG_LENGTH)} m`, 'lbl', 'text-anchor="middle"')
 }
 
 // ---------------------------------------------------------------- ŘEZ B–B
@@ -509,7 +591,8 @@ function sectionB() {
   const W = S.depth * SC + ML + MR
   const H = HMAX * SC + MT + 250
   const d = new Dwg(W, H)
-  const CUT = 24.5
+  const CUT = CUT_B
+  const low = -0.2
   const X = (z) => ML + z * SC                      // pohled k západu → sever vpravo
   const Yp = (y) => MT + (HMAX - y) * SC
 
@@ -525,7 +608,8 @@ function sectionB() {
     [X(S.depth), Yp(0)], [X(0), Yp(0)]], 'beyond', 'fill-opacity="0.2"')
 
   d.rect(X(0), Yp(0), S.depth * SC, 0.2 * SC, 'slab')
-  d.line(X(0) - 40, Yp(-0.2), X(S.depth) + 40, Yp(-0.2), 'ground')
+  d.line(X(0) - 40, Yp(-0.2), X(0), Yp(-0.2), 'ground')
+  d.line(X(S.depth), Yp(-0.2), X(S.depth) + 40, Yp(-0.2), 'ground')
 
   d.rect(X(0), Yp(S.eaves), S.wall * SC, S.eaves * SC, 'wall')
   d.rect(X(S.depth - S.wall), Yp(S.eaves), S.wall * SC, S.eaves * SC, 'wall')
@@ -547,20 +631,20 @@ function sectionB() {
     d.rect(X(p.at - th / 2), Yp(p.top), th * SC, (p.top - p.base) * SC, p.fire ? 'partfire' : 'part')
   }
 
-  const label = (z, y, t1, t2) => {
-    d.text(X(z), Yp(y), t1, 'lblrm', 'text-anchor="middle"')
-    if (t2) d.text(X(z), Yp(y) + 12, t2, 'lblar', 'text-anchor="middle"')
+  for (const b of cutBlocks('x', CUT)) {
+    const y = b.level === 'full' ? 5.0 : levelBase(S, b.level) + 1.1
+    cutLabel(d, X((b.z0 + b.z1) / 2), Yp(y), b, (b.z1 - b.z0) * SC)
   }
-  label(6.5, 5.6, 'Sdílená dílna', 'přes 2 podlaží')
-  label(15.5, 1.1, 'Sklad', 'sv. v. 3,00')
-  label(15.5, 4.2, 'Technická místnost', 'sv. v. 2,70')
 
   // světlá výška nad zvedákem
+  const hoist = items.some((it) => it.kind === 'carlift' && Math.abs(it.x - CUT) < 3)
   const zc = 2.4
+  if (hoist) {
   d.line(X(zc), Yp(0), X(zc), Yp(4.2), 'dim', 'stroke-dasharray="4 3"')
   d.line(X(zc) - 22, Yp(4.2), X(zc) + 22, Yp(4.2), 'dim')
   d.text(X(zc) + 26, Yp(4.2) - 5, 'min. 4,20 nad zvedákem', 'dimt')
   d.text(X(zc) + 26, Yp(4.2) + 6, '(nad tím nesmí být mezipatro)', 'dimt')
+  }
 
   const xd = X(S.depth) + 40
   for (const [y, t] of [[0, '± 0,000 — podlaha přízemí'], [S.clearGF + S.slab, '+ 3,300 — podlaha patra'],
@@ -570,22 +654,22 @@ function sectionB() {
     d.text(xd + 6, Yp(y) + 3.5, t, 'dimt')
   }
 
-  dimChain(d, [0, 9, 18], X, Yp(-0.2) + 46, true)
-  dimChain(d, [0, 18], X, Yp(-0.2) + 72, true)
+  dimChain(d, [0, S.depth / 2, S.depth], X, Yp(low) + 46, true)
+  dimChain(d, [0, S.depth], X, Yp(low) + 72, true)
   d.text(X(0) - 6, MT - 6, 'JIH — vstupy a vrata', 'lblsm', 'text-anchor="end"')
   d.text(X(S.depth) + 6, MT - 6, 'SEVER — slepá stěna', 'lblsm')
   d.text(X(S.depth / 2), Yp(RIDGE) - 14, `sedlová střecha, sklon 10° · okap 6,00 · hřeben ${num(RIDGE, 2)}`,
     'lblsm', 'text-anchor="middle"')
 
-  legend(d, ML, Yp(-0.2) + 116, [
+  legend(d, ML, Yp(low) + 116, [
     ['wall', 'řezaný plášť', ''],
     ['slab', 'řezaná deska', ''],
     ['roof', 'střešní plášť', ''],
     ['beyond', 'pohled za rovinou řezu', ''],
   ])
   titleBlock(d, {
-    name: 'ŘEZ B–B · příčný, rovina x = 24,50 m od východního průčelí, pohled k západu',
-    note: 'dílna přes 2 podlaží · sklad a technická místnost nad sebou',
+    name: `ŘEZ B–B · příčný, rovina x = ${num(CUT)} m od východního průčelí, pohled k západu`,
+    note: '',
     scaleBar: 10, sc: SC,
   })
   writeFileSync(`${OUT}/04-rez-B-B.svg`, d.toString())
@@ -628,7 +712,7 @@ function elevation(side, file, title) {
   } else {
     d.poly([[X(0), Y(0)], [X(0), Y(S.eaves)], [X(S.depth / 2), Y(RIDGE)],
       [X(S.depth), Y(S.eaves)], [X(S.depth), Y(0)]],
-      side === 'west' ? 'walltemp' : 'wall')
+      side === 'west' && TEMP_GABLE ? 'walltemp' : 'wall')
   }
 
   // --- otvory ---
@@ -646,13 +730,21 @@ function elevation(side, file, title) {
   // Východní průčelí je celoplošně prosklené po okap (sloupky à 1,5 m,
   // každý třetí zesílený) — otvory se z bloků negenerují, je to jedna výplň.
   if (side === 'east') {
-    d.poly([[X(0), Y(0)], [X(0), Y(S.eaves)], [X(S.depth), Y(S.eaves)], [X(S.depth), Y(0)]],
-      'glassw')
-    for (let z = 1.5; z < S.depth; z += 1.5) {
+    const [g0, g1] = S.eastGlass ?? [0, S.depth]
+    rectU(g0, g1, 0, S.eaves, 'glassw')
+    for (let z = g0 + 1.5; z < g1; z += 1.5) {
       const heavy = Math.abs(z % 4.5) < 0.01
       d.line(X(z), Y(0), X(z), Y(S.eaves), 'thin', heavy ? 'stroke-width="1.8"' : '')
     }
-    d.rect(X(0), Y(S.clearGF + S.slab + 0.25), S.depth * SC, 0.42 * SC, 'part')  // mezipatrový pás
+    d.rect(X(g0), Y(S.clearGF + S.slab + 0.25), (g1 - g0) * SC, 0.42 * SC, 'part')  // mezipatrový pás
+    for (const h of openingsFor(S, 'east')) {
+      const gateH = h.x1 - h.x0 > 2                    // vrata doku sahají až na dno rampy
+      if (gateH) rectU(h.x0, h.x1, rampY(S.bay, 0), h.v0, 'room', 'fill="#d9c893" stroke="#2b2f36" stroke-width="1.1"')
+      rectU(h.x0, h.x1, h.v0, h.v1, 'room', 'fill="#ffffff" stroke="#2b2f36" stroke-width="1.1"')
+      if (!gateH) continue
+      d.text(X((h.x0 + h.x1) / 2), Y(h.v1 / 2), 'vrata doku', 'lblrm', 'text-anchor="middle"')
+      d.text(X((h.x0 + h.x1) / 2), Y(h.v1 / 2) + 13, `${num(h.x1 - h.x0)} × ${num(h.v1)} m`, 'lblar', 'text-anchor="middle"')
+    }
     for (let z = 0.4; z <= 6.0; z += 0.75) {                                     // dubové slunolamy
       d.line(X(z), Y(0.1), X(z), Y(S.eaves - 0.1), 'thin', 'stroke="#b0793f" stroke-width="2.4"')
     }
@@ -772,8 +864,8 @@ function elevation(side, file, title) {
   ])
   titleBlock(d, {
     name: title,
-    note: side === 'north' ? 'slepá stěna — hranice pozemku'
-      : side === 'west' ? 'dočasný štít etapy 1 (demontovatelný)' : '',
+    note: side === 'north' ? (S.bay ? 'před stěnou je dvůr hluboký 21 m' : 'slepá stěna — hranice pozemku')
+      : side === 'west' && TEMP_GABLE ? 'dočasný štít etapy 1 (demontovatelný)' : '',
     scaleBar: 10, sc: SC,
   })
   writeFileSync(`${OUT}/${file}`, d.toString())
@@ -1016,6 +1108,103 @@ function siteParcel() {
   return '05-situace.svg'
 }
 
+/** SITUACE varianty F: skutečná parcela, silnice s točnou, hala a stopa soupravy. */
+function siteBay() {
+  const P = S.site
+  const B = P.parcel
+  const D = S.bay
+  const T = P.turnaround
+  const SC = 11, ML = 90, MR = 60, MT = 70
+  const xmin = -36, xmax = B.x1 + 7, zmin = -18, zmax = T.z + T.d / 2 + 2
+  const d = new Dwg((xmax - xmin) * SC + ML + MR, (zmax - zmin) * SC + MT + 210)
+  const X = (x) => ML + (xmax - x) * SC
+  const Y = (z) => MT + (zmax - z) * SC
+  const box = (x0, x1, z0, z1, cls, extra = '') => d.rect(X(x1), Y(z1), (x1 - x0) * SC, (z1 - z0) * SC, cls, extra)
+  const poly = (pts, cls, extra) => d.poly(pts.map(([x, z]) => [X(x), Y(z)]), cls, extra)
+  const mid = 'text-anchor="middle"'
+  const PAVE = { asphalt: '#dfe3e8', paving: '#f1efe8' }
+
+  // silnice oříznutá spodním okrajem výkresu (dál pokračuje na jih)
+  const cut = ([xa, za], [xb, zb]) => [xa + ((xb - xa) * (zmin - za)) / (zb - za), zmin]
+  const R = P.road.poly
+  const n = R.length
+  poly([cut(R[0], R[1]), ...R.slice(1, n - 2), cut(R[n - 3], R[n - 2])], 'room', 'fill="#dfe3e8"')
+  poly(B.poly, 'room', 'fill="#eef3ea"')
+  for (const p of P.paving) {
+    const fill = `fill="${PAVE[p.mat]}"`
+    if (p.poly) poly(p.poly, 'room', fill)
+    else box(p.x0, p.x1, p.z0, p.z1, 'room', fill)
+  }
+  poly(rampPoly(D), 'room', 'fill="#e0d6bd"')
+  for (const b of P.bays) box(b.x0, b.x1, b.z0, b.z1, 'room', `fill="${b.bf ? '#9cc2e0' : '#c9ced5'}" stroke="#5b616a" stroke-width="0.7"`)
+
+  // plocha přejetá při couvání — ze stejného výpočtu jako 3D a test
+  for (const [x0, x1, z0, z1] of sweptArea(S, 0.2).cells) box(x0, x1, z0, z1, 'room', 'fill="#f3cf63" stroke="#f3cf63" stroke-width="0.6"')
+  poly(B.poly, 'frame', 'stroke-width="2.4"')
+  d.circle(X(T.x), Y(T.z), (T.d / 2) * SC, 'fill="none" stroke="#a3453c" stroke-width="1.2" stroke-dasharray="7 5"')
+  d.text(X(T.x + 5), Y(T.z + 2) - 4, 'TOČNA', 'lblrm', mid)
+  d.text(X(T.x + 5), Y(T.z + 2) + 9, `Ø ${num(T.d, 1)} m podle katastru`, 'lblsm', mid)
+  d.text(X(-26), Y(8), 'SILNICE', 'lblrm', `${mid} transform="rotate(73.4 ${co(X(-26))} ${co(Y(8))})"`)
+  d.text(X(-27.3), Y(8), `pás ${num(P.road.width, 1)} m podle katastru`, 'lblsm', `${mid} transform="rotate(73.4 ${co(X(-27.3))} ${co(Y(8))})"`)
+  d.text(X(-22.2), Y(30), 'COUVÁNÍ OD ZAČÁTKU TOČNY', 'lblsm', `${mid} transform="rotate(73.4 ${co(X(-22.2))} ${co(Y(30))})"`)
+  d.text(X(-6.4), Y(D.z0) + 26, `RAMPA ${rampPct()} %`, 'lblrm', mid)
+
+  // budova po provozech
+  box(0, S.stage1, 0, S.depth, 'room', 'fill="#ccd2d9"')
+  const xOff = blockOf('lobby').x1
+  const xStore = blockOf('store').x0
+  box(0, xOff, 0, D.z0, 'room', 'fill="#b7c3d4"')
+  box(xOff, xStore, 0, D.z0, 'room', 'fill="#e6d3b8"')
+  box(0, S.stage1, 0, S.depth, 'frame', 'stroke-width="1.6"')
+  for (const x of GRID.slice(1, -1)) d.line(X(x), Y(S.depth), X(x), Y(0), 'grid')
+  box(D.rear - RIG_LENGTH, D.rear, D.axis - 1.275, D.axis + 1.275, 'furnkey')
+  d.text(X(-6.5), Y(D.axis) + 4, `SOUPRAVA ${num(RIG_LENGTH)} m`, 'lbl', mid)
+  const prep = blockOf('prep')
+  d.text(X((prep.x0 + prep.x1) / 2), Y(15.2), 'CHYSTÁNÍ ZÁSILEK', 'lbl', mid)
+  d.text(X((prep.x0 + prep.x1) / 2), Y(14.1), `${num(area(prep), 0)} m² · 33 palet = celý návěs`, 'lblsm', mid)
+  d.text(X(xOff / 2), Y(6.4), 'KANCELÁŘE', 'lbl', mid)
+  d.text(X(xOff / 2), Y(5.3), '2 podlaží', 'lblsm', mid)
+  d.text(X((xOff + xStore) / 2), Y(6.4), 'BYTY 5 × 2+kk', 'lbl', mid)
+  d.text(X((xOff + xStore) / 2), Y(5.3), '2 v přízemí, 3 v patře', 'lblsm', mid)
+  d.text(X(40), Y(8.4), 'SKLAD', 'lblrm', mid)
+  d.text(X(40), Y(7.2), `${num(area(blockOf('store')) + area(blockOf('store-n')), 0)} m² · plná výška`, 'lblar', mid)
+  for (const g of northHoles.filter((h) => h.v0 === 0 && h.x1 - h.x0 > 3.5)) {
+    const c = (g.x0 + g.x1) / 2
+    d.poly([[X(c), Y(S.depth + 0.2)], [X(c) - 5, Y(S.depth + 1.6)], [X(c) + 5, Y(S.depth + 1.6)]], 'wall')
+    d.text(X(c), Y(S.depth + 2.4), 'vrata 4,0 × 4,2 m', 'lblsm', mid)
+  }
+  d.text(X(31), Y(28), 'DVŮR — dodávky, sólo vozy, zaměstnanci', 'lbl', mid)
+  d.text(X(31), Y(26.8), 'vjezd rovnou z točny', 'lblsm', mid)
+  const [front, back] = [P.bays.filter((b) => b.x1 < 0), P.bays.filter((b) => b.x0 > 0)]
+  d.text(X((back[0].x0 + back[back.length - 1].x1) / 2), Y(36.1), `${back.length} stání`, 'lblsm', mid)
+  d.text(X(-10.2), Y(5), `${front.length} stání`, 'lblsm', mid)
+  d.text(X(-10.2), Y(3.9), 'návštěvy a byty', 'lblsm', mid)
+
+  dimChain(d, [D.rear - RIG_LENGTH, 0, S.stage1, B.x1], X, Y(zmin + 11.6), true)
+  dimChain(d, [B.x0, B.x1], X, Y(zmin + 9.2), true)
+  dimChain(d, [B.z0, 0, S.depth, B.poly[9][1]], Y, X(B.x1) - 26, false)
+  d.text(X((B.x0 + B.x1) / 2), Y(zmin) - 34,
+    'Hranice, silnice a točna: RÚIAN (ČÚZK), staženo 28. 12. 2026. Vozovka uvnitř pásu, obrubníky a výšky terénu v katastru nejsou — ověřit u geodeta a v projektu silnice.',
+    'warn', mid)
+
+  northArrow(d, ML - 40, MT + 30, 15, 22)
+  legend(d, ML, Y(zmin) + 40, [
+    ['room', 'kanceláře', 'fill="#b7c3d4" stroke="#2b2f36" stroke-width="0.8"'],
+    ['room', 'byty', 'fill="#e6d3b8" stroke="#2b2f36" stroke-width="0.8"'],
+    ['room', 'sklad', 'fill="#ccd2d9" stroke="#2b2f36" stroke-width="0.8"'],
+    ['room', 'rampa čelního doku', 'fill="#e0d6bd" stroke="#8b929b" stroke-width="0.8"'],
+    ['room', 'plocha přejetá soupravou 16,65 m', 'fill="#f3cf63" stroke="#8b7a2a" stroke-width="0.8"'],
+    ['room', 'parkování', 'fill="#c9ced5" stroke="#5b616a" stroke-width="0.7"'],
+  ])
+  titleBlock(d, {
+    name: `SITUACE · hala ${S.depth} × ${S.stage1} m = ${num(S.depth * S.stage1, 0)} m² na parcele 2360/110 (${num(B.area, 0)} m²)`,
+    note: `kabina stojí na hraně pozemku, návěs zajede ${num(D.rear, 1)} m pod střechu`,
+    scaleBar: 20, sc: SC,
+  })
+  writeFileSync(`${OUT}/05-situace.svg`, d.toString())
+  return '05-situace.svg'
+}
+
 // -------------------------------------------------------------------- běh
 
 mkdirSync(OUT, { recursive: true })
@@ -1024,19 +1213,24 @@ const made = [
   plan(1, '02-pudorys-patro.svg', 'PŮDORYS PATRA (+ 3,300)'),
   sectionA(),
   sectionB(),
-  S.site?.parcel ? siteParcel() : site(),
+  S.bay ? siteBay() : S.site?.parcel ? siteParcel() : site(),
   elevation('south', '06-pohled-jih.svg',
     // fasádní FVE existuje jen tam, kde na ni mezi otvory zbylo místo (verze A)
-    S.site?.parcel
+    S.bay ? 'POHLED JIŽNÍ · kanceláře, byty s pavlačí a únikové východy skladu'
+      : S.site?.parcel
       ? 'POHLED JIŽNÍ · vstup do kanceláří a dokovací vrata skladu'
       : pvLayout(S, openingsFor(S, 'south')).facadeKwp > 0.1
         ? 'POHLED JIŽNÍ · vstupy, vrata a fasádní FVE'
         : 'POHLED JIŽNÍ · vstupy, vrata a pavlač bytů'),
-  elevation('north', '07-pohled-sever.svg', 'POHLED SEVERNÍ · slepá stěna na hranici pozemku'),
-  elevation('east', '08-pohled-vychod.svg', 'POHLED VÝCHODNÍ · prosklené průčelí po okap'),
+  elevation('north', '07-pohled-sever.svg', S.bay
+    ? 'POHLED SEVERNÍ · dvoje vrata a vstup ze dvora' : 'POHLED SEVERNÍ · slepá stěna na hranici pozemku'),
+  elevation('east', '08-pohled-vychod.svg', S.bay
+    ? 'POHLED VÝCHODNÍ · prosklené kanceláře a vrata čelního doku'
+    : 'POHLED VÝCHODNÍ · prosklené průčelí po okap'),
   elevation('west', '09-pohled-zapad.svg', S.length > S.stage1
     ? 'POHLED ZÁPADNÍ · dočasný štít etapy 1'
-    : 'POHLED ZÁPADNÍ · koncový štít, za ním otočka kamionů'),
+    : S.bay ? 'POHLED ZÁPADNÍ · koncový štít, 2 m od hranice'
+      : 'POHLED ZÁPADNÍ · koncový štít, za ním otočka kamionů'),
 ]
 console.log(`${VARIANT.label}:`)
 console.log(made.map((f) => `  ${OUT}/${f}`).join('\n'))

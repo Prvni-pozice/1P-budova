@@ -11,7 +11,8 @@ import { TYPES, area, blockHeight } from './spec.js'
 import { CONT } from './spec-vesnice.js'
 import { FURN, fitoutAll } from './fitout.js'
 import { wallGeom, placeWall, labelSprite, furnitureMesh, partitionsFor } from './building.js'
-import { sharedMat, floorMat } from './textures.js'
+import { sharedMat, floorMat, worldUV } from './textures.js'
+import { treeKinds, treeMat } from './env.js'
 
 const H = 2.9            // vnější výška kontejneru
 
@@ -86,22 +87,22 @@ export function buildVillage(S) {
   const extraSolids = []
 
   // --- terén a ulice ---
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), sharedMat('grass'))
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1300, 1300), sharedMat('grass'))
   ground.rotation.x = -Math.PI / 2
   ground.position.set(S.stage1 / 2, -0.02, S.depth / 2)
   ground.receiveShadow = true
-  groups.ground.add(ground)
+  groups.ground.add(worldUV(ground))
 
   const siteMat = (c, o = 1) => new THREE.MeshStandardMaterial({
     color: c, roughness: 0.9, transparent: o < 1, opacity: o, depthWrite: o > 0.9,
   })
-  const street = new THREE.Mesh(new THREE.BoxGeometry(6, 0.04, S.depth + 30), siteMat(0x4a4a4a))
+  const street = new THREE.Mesh(new THREE.BoxGeometry(6, 0.04, S.depth + 30), sharedMat('asphalt'))
   street.position.set(-3.5, 0.01, S.depth / 2)
   street.receiveShadow = true
-  groups.site.add(street)
+  groups.site.add(worldUV(street))
 
   // --- zpevněné plochy ---
-  const PAVE = { asphalt: siteMat(0x4a4a4a), paving: siteMat(0x9a948a), deck: siteMat(0xb0793f) }
+  const PAVE = { asphalt: sharedMat('asphalt'), paving: sharedMat('paving'), deck: sharedMat('wood') }
   for (const p of S.site.paving) {
     const m = new THREE.Mesh(
       new THREE.BoxGeometry(p.x1 - p.x0, p.mat === 'deck' ? 0.08 : 0.04, p.z1 - p.z0),
@@ -109,7 +110,7 @@ export function buildVillage(S) {
     )
     m.position.set((p.x0 + p.x1) / 2, p.mat === 'deck' ? 0.04 : 0.015, (p.z0 + p.z1) / 2)
     m.receiveShadow = true
-    groups.ground.add(m)                  // po zpevněných plochách se chodí
+    groups.ground.add(worldUV(m))         // po zpevněných plochách se chodí
   }
 
   // --- parkovací stání ---
@@ -168,20 +169,13 @@ export function buildVillage(S) {
   fenceRun('w', 0, S.depth, () => S.stage1, (p) => p)
 
   // --- stromy na návsi ---
-  const trunkM = new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.9 })
-  const leafM = new THREE.MeshStandardMaterial({ color: 0x3f7d3a, roughness: 0.9 })
-  trunkM.userData.shared = true
-  leafM.userData.shared = true
-  for (const [tx, tz] of S.site.trees ?? []) {
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 2.2, 8), trunkM)
-    trunk.position.set(tx, 1.1, tz)
-    trunk.castShadow = true
-    groups.site.add(trunk)
-    const crown = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 8), leafM)
-    crown.position.set(tx, 3.1, tz)
-    crown.castShadow = true
-    groups.site.add(crown)
-  }
+  ;(S.site.trees ?? []).forEach(([tx, tz], i) => {
+    const tr = new THREE.Mesh(treeKinds()[0].clone(), treeMat())
+    tr.position.set(tx, 0, tz)
+    tr.rotation.y = i * 2.1
+    tr.castShadow = true
+    groups.site.add(tr)
+  })
 
   // vybavení musí vzniknout před podlahami kvůli kontraktu buildAll — tady
   // na pořadí nezáleží (žádné prostupy), ale drží se stejný tok
@@ -189,9 +183,10 @@ export function buildVillage(S) {
 
   const shellMat = sharedMat('panelDark', { side: THREE.DoubleSide, roughness: 0.85 })
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x9fd4e8, roughness: 0.08, metalness: 0, transmission: 0.72,
-    transparent: true, opacity: 0.5, side: THREE.DoubleSide,
+    color: 0x9fd4e8, roughness: 0.08, metalness: 0,
+    transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false,
   })
+  glassMat.userData.tag = 'glass'
   const louvreMat = new THREE.MeshStandardMaterial({ color: 0x8a9199, roughness: 0.55, metalness: 0.4 })
   louvreMat.userData.shared = true
   const limeM = new THREE.MeshStandardMaterial({ color: 0xbfe32e, roughness: 0.45 })
@@ -214,6 +209,7 @@ export function buildVillage(S) {
         shellMat.clone(),
       )
       placeWall(m, d.ax, d.az, d.dx, d.dz)
+      worldUV(m)
       m.castShadow = true
       m.receiveShadow = true
       m.userData.outward = new THREE.Vector3(...d.out)
@@ -236,7 +232,7 @@ export function buildVillage(S) {
             new THREE.BoxGeometry(horiz ? len : 0.05, o.v1 - o.v0, horiz ? 0.05 : len), glassMat.clone())
           g.position.set(cx, cy, cz)
           g.userData.outward = new THREE.Vector3(...d.out)
-          g.userData.baseOpacity = 0.5
+          g.userData.baseOpacity = 0.42
           groups.glass.add(g)
           walls.push(g)
         } else if (o.kind === 'louvre') {
@@ -281,7 +277,7 @@ export function buildVillage(S) {
     roof.castShadow = true
     roof.receiveShadow = true
     roof.userData.baseOpacity = 1
-    groups.roof.add(roof)
+    groups.roof.add(worldUV(roof))
 
     // sokl — kontejner sedí na zemních vrutech / patkách
     const sokl = new THREE.Mesh(
@@ -341,7 +337,7 @@ export function buildVillage(S) {
       m.castShadow = true
       m.receiveShadow = true
       m.userData.level = 0
-      groups.partitions.add(m)
+      groups.partitions.add(worldUV(m))
     }
   }
 

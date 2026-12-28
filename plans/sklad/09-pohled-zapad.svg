@@ -37,7 +37,7 @@
   .portallime{fill:none;stroke:#bfe32e;stroke-width:1.6}
 </style>
 <rect class="bg" x="0" y="0" width="770" height="600"/>
-<polygon points="530.0,349.0 530.0,169.0 320.0,132.0 110.0,169.0 110.0,349.0" class="walltemp" />
+<polygon points="530.0,349.0 530.0,169.0 320.0,132.0 110.0,169.0 110.0,349.0" class="wall" />
 <polygon points="542.0,171.1 320.0,132.0 98.0,171.1 98.0,165.7 320.0,126.5 542.0,165.7" class="roof" />
 <line x1="64.0" y1="349.0" x2="576.0" y2="349.0" class="ground" />
 <line x1="530.0" y1="349.0" x2="570.0" y2="349.0" class="lead" />
@@ -80,7 +80,6 @@
 <text x="40.0" y="560.0" class="sub" >Pozemek: ul. Kouřimského, Pelhřimov — nová odbočka mezi Optokonem a Wehou</text>
 <text x="40.0" y="575.0" class="sub" >Generováno ze src/spec.js · 7. 9. 2026 · 14 × 35 m, rastr 7 m</text>
 <text x="40.0" y="590.0" class="warn" >NENÍ projektová dokumentace — nástroj na hledání poměrů ploch před zadáním projektantovi.</text>
-<text x="730.0" y="493.0" class="sub" text-anchor="end">dočasný štít etapy 1 (demontovatelný)</text>
 <rect x="430.0" y="565.0" width="75.0" height="6.0" class="frame" />
 <rect x="505.0" y="565.0" width="75.0" height="6.0" class="wall" />
 <rect x="580.0" y="565.0" width="75.0" height="6.0" class="frame" />

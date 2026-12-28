@@ -96,7 +96,7 @@ export const SPEC_SKLAD = {
     })),
     // Úniková cesta ze skladu: dveře na venkovní schodiště do dvora.
     // Dokovací vrata únikovou cestou nejsou — pod nimi je 1,20 m sráz.
-    { side: 'south', x0: 13.2, x1: 14.1, v0: 0, v1: 2.0, note: 'únik ze skladu na schodiště do dvora' },
+    { side: 'south', x0: 12.7, x1: 13.6, v0: 0, v1: 2.0, note: 'únik ze skladu na schodiště do dvora' },
   ],
 
   // ------------------------------------------------------------ pozemek
@@ -132,7 +132,7 @@ export const SPEC_SKLAD = {
     door: { width: DOOR_W, height: DOOR_H },
 
     // Únikové schodiště ze skladu do dvora (u dveří x 13,2–14,1).
-    escapeStair: { x: 13.65, z0: -4.2, z1: 0 },
+    escapeStair: { x: 13.15, z0: -4.2, z1: 0 },
 
     // Zpevněné plochy na kótě terénu (±0,000).
     paving: [

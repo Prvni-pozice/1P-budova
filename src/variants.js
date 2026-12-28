@@ -8,6 +8,7 @@ import { SPEC_BYTY } from './spec-byty.js'
 import { SPEC_NUDLE } from './spec-nudle.js'
 import { SPEC_VESNICE } from './spec-vesnice.js'
 import { SPEC_SKLAD } from './spec-sklad.js'
+import { SPEC_HALA } from './spec-hala.js'
 
 export const VARIANTS = [
   {
@@ -45,9 +46,17 @@ export const VARIANTS = [
     sub: 'Kanceláře ve 2 podlažích na východě, zbytek sklad; budova na pozemku',
     spec: SPEC_SKLAD,
   },
+  {
+    id: 'hala',
+    label: 'F — celá hala s dokem',
+    short: 'F',
+    sub: '1 008 m² najednou: kanceláře, 5 bytů, sklad a rampa pro kamion z čela',
+    spec: SPEC_HALA,
+  },
 ]
 
-export const DEFAULT_VARIANT = 'firma'
+// Od 28. 12. 2026 se pracuje na celé hale — ostatní verze zůstávají k porovnání.
+export const DEFAULT_VARIANT = 'hala'
 
 /** Verze podle id; neznámé id spadne na výchozí. */
 export function variantById(id) {

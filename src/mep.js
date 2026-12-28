@@ -56,10 +56,15 @@ const levelOf = (b) => (b.level === 'full' ? 0 : b.level)
 // mokré a vzduchové trasy těsně pod nimi
 const DROP1 = { vzt: 0.85, heat: 0.5, water: 0.45, elec: 0.22, data: 0.18 }
 const DROP0 = { vzt: 0.38, heat: 0.15, water: 0.18, elec: 0.1, data: 0.07 }
-function spineY(s, level, service) {
+/** Za tímhle bodem vede páteř přízemí pod střechou — ve skladu by jinak
+ *  běžela v 2,6 m přes uličky vozíků (varianta F). */
+const highZone = (s, level, x) => level === 0 && s.spineRise && x > s.spineRise.x
+
+function spineY(s, level, service, x = null) {
   // kanalizace běží v podlaze SVÉHO podlaží — dřív vracela 0,12 pro obě
   // patra, takže sanita patra neměla svod a „stoupačka" měla nulovou délku
   if (service === 'drain') return levelBase(s, level) + 0.12
+  if (highZone(s, level, x)) return s.spineRise.y - (DROP0[service] ?? 0.2)
   return level === 1
     ? s.eaves - (DROP1[service] ?? 0.5)
     : s.clearGF - (DROP0[service] ?? 0.2)
@@ -112,7 +117,7 @@ function terminals(s, svcKey, spineZ, items, blk) {
   const full = blk.level === 'full'
   const highY = full ? blockHeight(s, blk) - 0.35 : null
   const hug = svcKey === 'elec' || svcKey === 'data' ? 0.04 : 0.1
-  const y0 = svcKey === 'drain' ? base + 0.12 : spineY(s, lvl, svcKey) - hug
+  const y0 = svcKey === 'drain' ? base + 0.12 : spineY(s, lvl, svcKey, (blk.x0 + blk.x1) / 2) - hug
 
   // Strom na místnost: JEDEN kmen u stropu podél z, krátké odbočky nad místem
   // potřeby, svod dolů až u předmětu. V hale s plnou výškou kmen stoupá na
@@ -134,6 +139,28 @@ function terminals(s, svcKey, spineZ, items, blk) {
   const trunkR = svcKey === 'vzt'
     ? Math.max(0.08, ductRadius(items.reduce((a, it) => a + (it.flow ?? 200), 0)))
     : r0 * 1.4
+
+  // Hala SEVERNĚ od páteře (varianta F: čelní dok a příjem za ním). Odbočuje
+  // se až ve skladu, kde páteř vede pod střechou — z nízké části by potrubí
+  // křížilo pruh doku ve výšce 2,6 m, tedy přesně kabinu kamionu.
+  if (runHigh && s.spineRise && blk.z0 >= spineZ - 0.01) {
+    const rx = Math.min(Math.max(blk.x0 + 0.5, s.spineRise.x + 0.6), blk.x1 - 0.5)
+    const zm = Math.max(...zs) > blk.z1 - 1 ? (blk.z0 + blk.z1) / 2 : items[0].z
+    const xs = [...items.map((it) => it.x), rx]
+    out.push({ service: svcKey, kind: 'trunk', block: blk.id, radius: trunkR,
+      points: [{ x: rx, y: spineY(s, lvl, svcKey, rx), z: spineZ }, { x: rx, y: highY, z: spineZ }, { x: rx, y: highY, z: zm }] })
+    out.push({ service: svcKey, kind: 'trunk', block: blk.id, radius: trunkR,
+      points: [{ x: Math.min(...xs), y: highY, z: zm }, { x: Math.max(...xs), y: highY, z: zm }] })
+    for (const it of items) {
+      const map = SVC[it.kind]
+      if (!map || !map.svc.includes(svcKey)) continue
+      out.push({ service: svcKey, kind: 'terminal', block: it.block,
+        radius: svcKey === 'vzt' ? Math.max(0.05, ductRadius(it.flow ?? 200)) : r0,
+        points: [{ x: it.x, y: highY, z: zm }, { x: it.x, y: highY, z: it.z },
+          { x: it.x, y: svcKey === 'vzt' || it.y > base + 0.3 ? it.y : base + (map.conn ?? 0.4), z: it.z }] })
+    }
+    return out
+  }
 
   const trunk = []
   if (runHigh && zEdge !== null) {
@@ -171,6 +198,10 @@ function terminals(s, svcKey, spineZ, items, blk) {
   return out
 }
 
+/** V patře páteř končí s patrem — za ním je volný prostor skladu. */
+const spineEnd1 = (s, x1) => (s.spineRise
+  ? Math.max(...s.blocks.filter((b) => b.level === 1).map((b) => b.x1)) - 0.4 : x1)
+
 /** Kompletní přepočet rozvodů. Vrací trasy k vykreslení a souhrnné dimenze. */
 export function computeMEP(s = SPEC) {
   const fitItems = fitoutAll(s).items
@@ -197,8 +228,12 @@ export function computeMEP(s = SPEC) {
       const x1 = s.stage1 - 0.4 // páteř končí zaslepená na hranici etapy 2
       const r = svc.r ?? ductRadius(flowByLevel[lvl])
 
+      const xr = s.spineRise?.x
+      const yHigh = xr ? spineY(s, lvl, svc.key, xr + 1) : y
       routes.push({ service: svc.key, kind: 'spine', color: svc.color, radius: r,
-        points: [{ x: x0, y, z }, { x: x1, y, z }] })
+        points: yHigh !== y
+          ? [{ x: x0, y, z }, { x: xr, y, z }, { x: xr, y: yHigh, z }, { x: x1, y: yHigh, z }]
+          : [{ x: x0, y, z }, { x: lvl === 1 ? spineEnd1(s, x1) : x1, y, z }] })
 
       for (const b of blocks.filter((bb) => levelOf(bb) === lvl)) {
         const own = fitItems.filter((it) => it.block === b.id && SVC[it.kind]?.svc.includes(svc.key))
@@ -208,6 +243,7 @@ export function computeMEP(s = SPEC) {
           continue
         }
         const t = tapPoint(s, b)
+        const y = spineY(s, lvl, svc.key, t.x)
         const br = svc.r ?? ductRadius(blockDemand(b).vzt)
         // v hale s plnou výškou odbočka stoupá na hraně mezipatra a běží nahoře
         let pts

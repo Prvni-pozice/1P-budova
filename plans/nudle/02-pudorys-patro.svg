@@ -109,6 +109,7 @@
 <text x="898.0" y="96.0" class="axis" text-anchor="middle">B</text>
 <rect x="96.0" y="92.0" width="756.0" height="6.8" class="wall" />
 <rect x="96.0" y="571.3" width="756.0" height="6.8" class="wall" />
+<rect x="845.3" y="92.0" width="6.8" height="486.0" class="wall" />
 <rect x="845.3" y="92.0" width="6.8" height="486.0" class="glassw" />
 <rect x="96.0" y="92.0" width="6.8" height="486.0" class="walltemp" />
 <line x1="845.3" y1="537.5" x2="852.0" y2="537.5" class="thin" />
@@ -240,13 +241,13 @@
 <polygon points="765.6,475.4 733.2,475.4 733.2,351.2 765.6,351.2" class="furnkey" />
 <polygon points="699.5,486.2 661.6,486.2 661.6,443.0 699.5,443.0" class="furnkey" />
 <polygon points="214.8,534.8 128.4,534.8 128.4,491.6 214.8,491.6" class="furn" />
-<polygon points="131.1,227.0 98.7,227.0 98.7,102.8 131.1,102.8" class="furnkey" />
+<polygon points="135.2,227.0 102.8,227.0 102.8,102.8 135.2,102.8" class="furnkey" />
 <polygon points="843.9,378.2 819.6,378.2 819.6,337.7 843.9,337.7" class="furn" />
 <polygon points="816.9,378.2 792.6,378.2 792.6,337.7 816.9,337.7" class="furn" />
 <polygon points="767.6,351.9 767.6,339.7 777.1,339.7 777.1,351.9" class="furn" />
-<polygon points="837.8,434.9 837.8,418.7 850.0,418.7 850.0,434.9" class="furn" />
-<polygon points="837.8,416.0 837.8,399.8 850.0,399.8 850.0,416.0" class="furn" />
-<polygon points="849.3,487.6 816.9,487.6 816.9,455.1 849.3,455.1" class="furn" />
+<polygon points="833.1,434.9 833.1,418.7 845.3,418.7 845.3,434.9" class="furn" />
+<polygon points="833.1,416.0 833.1,399.8 845.3,399.8 845.3,416.0" class="furn" />
+<polygon points="845.3,487.6 812.9,487.6 812.9,455.1 845.3,455.1" class="furn" />
 <polygon points="834.5,409.5 826.4,409.5 826.4,401.4 834.5,401.4" class="furn" />
 <polygon points="791.3,409.5 783.1,409.5 783.1,401.4 791.3,401.4" class="furn" />
 <polygon points="814.2,194.6 733.2,194.6 733.2,162.2 814.2,162.2" class="furn" />
@@ -262,11 +263,11 @@
 <polygon points="729.4,171.6 729.4,185.1 715.4,185.1 715.4,171.6" class="furn" />
 <polygon points="702.8,237.8 702.8,216.2 715.0,216.2 715.0,237.8" class="furn" />
 <polygon points="702.8,213.5 702.8,191.9 715.0,191.9 715.0,213.5" class="furn" />
-<polygon points="268.8,143.3 187.8,143.3 187.8,100.1 268.8,100.1" class="furnkey" />
-<polygon points="185.1,143.3 104.1,143.3 104.1,100.1 185.1,100.1" class="furnkey" />
-<polygon points="262.0,193.3 227.0,193.3 227.0,174.4 262.0,174.4" class="furn" />
-<polygon points="209.4,194.6 187.8,194.6 187.8,173.0 209.4,173.0" class="furnkey" />
-<polygon points="182.4,194.6 160.8,194.6 160.8,173.0 182.4,173.0" class="furnkey" />
+<polygon points="233.7,181.1 233.7,100.1 276.9,100.1 276.9,181.1" class="furnkey" />
+<polygon points="186.4,181.1 186.4,100.1 229.6,100.1 229.6,181.1" class="furnkey" />
+<polygon points="168.9,186.5 133.8,186.5 133.8,167.6 168.9,167.6" class="furn" />
+<polygon points="164.8,218.9 143.3,218.9 143.3,197.3 164.8,197.3" class="furnkey" />
+<polygon points="141.9,218.9 120.3,218.9 120.3,197.3 141.9,197.3" class="furnkey" />
 <polygon points="104.1,197.3 104.1,175.7 114.9,175.7 114.9,197.3" class="furnkey" />
 <polygon points="98.0,214.9 98.0,174.4 102.1,174.4 102.1,214.9" class="furn" />
 <polygon points="98.0,155.5 98.0,115.0 102.1,115.0 102.1,155.5" class="furn" />
@@ -293,10 +294,10 @@
 <polygon points="549.7,299.9 549.7,321.5 537.6,321.5 537.6,299.9" class="furn" />
 <polygon points="589.6,262.1 546.4,262.1 546.4,208.1 589.6,208.1" class="furn" />
 <polygon points="609.1,259.4 609.1,281.0 597.0,281.0 597.0,259.4" class="furn" />
-<polygon points="596.3,92.0 596.3,116.3 542.3,116.3 542.3,92.0" class="furn" />
+<polygon points="596.3,98.8 596.3,123.0 542.3,123.0 542.3,98.8" class="furn" />
 <polygon points="584.2,193.3 541.0,193.3 541.0,171.7 584.2,171.7" class="furn" />
 <polygon points="569.3,171.9 555.8,171.9 555.8,157.9 569.3,157.9" class="furn" />
-<polygon points="655.7,110.9 612.5,110.9 612.5,94.7 655.7,94.7" class="furn" />
+<polygon points="655.7,115.0 612.5,115.0 612.5,98.8 655.7,98.8" class="furn" />
 <polygon points="532.9,428.1 468.1,428.1 468.1,412.0 532.9,412.0" class="furn" />
 <polygon points="535.6,455.8 519.4,455.8 519.4,438.3 535.6,438.3" class="furn" />
 <polygon points="507.2,507.8 507.2,464.6 528.8,464.6 528.8,507.8" class="furn" />
@@ -319,10 +320,10 @@
 <polygon points="524.1,321.5 524.1,299.9 536.2,299.9 536.2,321.5" class="furn" />
 <polygon points="527.5,262.1 484.3,262.1 484.3,208.1 527.5,208.1" class="furn" />
 <polygon points="464.7,281.0 464.7,259.4 476.8,259.4 476.8,281.0" class="furn" />
-<polygon points="477.5,116.3 477.5,92.0 531.5,92.0 531.5,116.3" class="furn" />
+<polygon points="477.5,123.0 477.5,98.8 531.5,98.8 531.5,123.0" class="furn" />
 <polygon points="532.9,193.3 489.7,193.3 489.7,171.7 532.9,171.7" class="furn" />
 <polygon points="518.0,171.9 504.5,171.9 504.5,157.9 518.0,157.9" class="furn" />
-<polygon points="461.3,110.9 418.1,110.9 418.1,94.7 461.3,94.7" class="furn" />
+<polygon points="461.3,115.0 418.1,115.0 418.1,98.8 461.3,98.8" class="furn" />
 <polygon points="353.9,428.1 289.1,428.1 289.1,412.0 353.9,412.0" class="furn" />
 <polygon points="302.6,455.8 286.4,455.8 286.4,438.3 302.6,438.3" class="furn" />
 <polygon points="314.7,464.6 314.7,507.8 293.1,507.8 293.1,464.6" class="furn" />
@@ -345,10 +346,10 @@
 <polygon points="297.8,299.9 297.8,321.5 285.7,321.5 285.7,299.9" class="furn" />
 <polygon points="337.6,262.1 294.4,262.1 294.4,208.1 337.6,208.1" class="furn" />
 <polygon points="357.2,259.4 357.2,281.0 345.1,281.0 345.1,259.4" class="furn" />
-<polygon points="344.4,92.0 344.4,116.3 290.4,116.3 290.4,92.0" class="furn" />
+<polygon points="344.4,98.8 344.4,123.0 290.4,123.0 290.4,98.8" class="furn" />
 <polygon points="332.3,193.3 289.0,193.3 289.0,171.7 332.3,171.7" class="furn" />
 <polygon points="317.4,171.9 303.9,171.9 303.9,157.9 317.4,157.9" class="furn" />
-<polygon points="403.8,110.9 360.6,110.9 360.6,94.7 403.8,94.7" class="furn" />
+<polygon points="403.8,115.0 360.6,115.0 360.6,98.8 403.8,98.8" class="furn" />
 <line x1="765.6" y1="466.5" x2="733.2" y2="466.5" class="door" />
 <line x1="765.6" y1="457.7" x2="733.2" y2="457.7" class="door" />
 <line x1="765.6" y1="448.8" x2="733.2" y2="448.8" class="door" />
@@ -362,19 +363,19 @@
 <line x1="765.6" y1="377.8" x2="733.2" y2="377.8" class="door" />
 <line x1="765.6" y1="368.9" x2="733.2" y2="368.9" class="door" />
 <line x1="765.6" y1="360.1" x2="733.2" y2="360.1" class="door" />
-<line x1="131.1" y1="218.1" x2="98.7" y2="218.1" class="door" />
-<line x1="131.1" y1="209.3" x2="98.7" y2="209.3" class="door" />
-<line x1="131.1" y1="200.4" x2="98.7" y2="200.4" class="door" />
-<line x1="131.1" y1="191.5" x2="98.7" y2="191.5" class="door" />
-<line x1="131.1" y1="182.6" x2="98.7" y2="182.6" class="door" />
-<line x1="131.1" y1="173.8" x2="98.7" y2="173.8" class="door" />
-<line x1="131.1" y1="164.9" x2="98.7" y2="164.9" class="door" />
-<line x1="131.1" y1="156.0" x2="98.7" y2="156.0" class="door" />
-<line x1="131.1" y1="147.2" x2="98.7" y2="147.2" class="door" />
-<line x1="131.1" y1="138.3" x2="98.7" y2="138.3" class="door" />
-<line x1="131.1" y1="129.4" x2="98.7" y2="129.4" class="door" />
-<line x1="131.1" y1="120.5" x2="98.7" y2="120.5" class="door" />
-<line x1="131.1" y1="111.7" x2="98.7" y2="111.7" class="door" />
+<line x1="135.2" y1="218.1" x2="102.8" y2="218.1" class="door" />
+<line x1="135.2" y1="209.3" x2="102.8" y2="209.3" class="door" />
+<line x1="135.2" y1="200.4" x2="102.8" y2="200.4" class="door" />
+<line x1="135.2" y1="191.5" x2="102.8" y2="191.5" class="door" />
+<line x1="135.2" y1="182.6" x2="102.8" y2="182.6" class="door" />
+<line x1="135.2" y1="173.8" x2="102.8" y2="173.8" class="door" />
+<line x1="135.2" y1="164.9" x2="102.8" y2="164.9" class="door" />
+<line x1="135.2" y1="156.0" x2="102.8" y2="156.0" class="door" />
+<line x1="135.2" y1="147.2" x2="102.8" y2="147.2" class="door" />
+<line x1="135.2" y1="138.3" x2="102.8" y2="138.3" class="door" />
+<line x1="135.2" y1="129.4" x2="102.8" y2="129.4" class="door" />
+<line x1="135.2" y1="120.5" x2="102.8" y2="120.5" class="door" />
+<line x1="135.2" y1="111.7" x2="102.8" y2="111.7" class="door" />
 <line x1="650.9" y1="574.2" x2="650.9" y2="549.9" class="door" />
 <path d="M 650.9 549.9 A 24.3 24.3 0 0 0 626.5 574.2" class="door" stroke-dasharray="3 2"/>
 <line x1="447.5" y1="574.2" x2="447.5" y2="549.9" class="door" />
@@ -445,10 +446,12 @@
 <text x="679.2" y="223.0" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 679.2 213.5)">10,8 m²</text>
 <text x="190.5" y="157.5" class="lblrm" text-anchor="middle" style="font-size:11.5px" >Technická místnost</text>
 <text x="190.5" y="169.0" class="lblar" text-anchor="middle" style="font-size:9.5px" >35,0 m²</text>
-<text x="638.7" y="549.0" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 638.7 551.0)">Předsíň — byt A</text>
-<text x="638.7" y="560.5" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 638.7 551.0)">3,6 m²</text>
-<text x="638.7" y="465.3" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 638.7 467.3)">Obývací pokoj — byt A</text>
-<text x="638.7" y="476.8" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 638.7 467.3)">7,6 m²</text>
+<text x="638.7" y="542.7" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 638.7 551.0)">Předsíň</text>
+<text x="638.7" y="555.3" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 638.7 551.0)">byt A</text>
+<text x="638.7" y="566.8" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 638.7 551.0)">3,6 m²</text>
+<text x="638.7" y="459.0" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 638.7 467.3)">Obývací pokoj</text>
+<text x="638.7" y="471.6" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 638.7 467.3)">byt A</text>
+<text x="638.7" y="483.1" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 638.7 467.3)">7,6 m²</text>
 <text x="575.7" y="487.1" class="lblrm" text-anchor="middle" style="font-size:9.5px" >Obývák + KK</text>
 <text x="575.7" y="497.5" class="lblrm" text-anchor="middle" style="font-size:9.5px" >byt A</text>
 <text x="575.7" y="507.0" class="lblar" text-anchor="middle" style="font-size:7.5px" >17,8 m²</text>
@@ -468,10 +471,12 @@
 <text x="600.0" y="135.0" class="lblrm" text-anchor="middle" style="font-size:11.5px" >Dětský pokoj</text>
 <text x="600.0" y="147.6" class="lblrm" text-anchor="middle" style="font-size:11.5px" >byt A</text>
 <text x="600.0" y="159.1" class="lblar" text-anchor="middle" style="font-size:9.5px" >17,7 m²</text>
-<text x="435.4" y="549.0" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 435.4 551.0)">Předsíň — byt B</text>
-<text x="435.4" y="560.5" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 435.4 551.0)">3,6 m²</text>
-<text x="435.4" y="465.3" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 435.4 467.3)">Obývací pokoj — byt B</text>
-<text x="435.4" y="476.8" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 435.4 467.3)">7,6 m²</text>
+<text x="435.4" y="542.7" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 435.4 551.0)">Předsíň</text>
+<text x="435.4" y="555.3" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 435.4 551.0)">byt B</text>
+<text x="435.4" y="566.8" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 435.4 551.0)">3,6 m²</text>
+<text x="435.4" y="459.0" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 435.4 467.3)">Obývací pokoj</text>
+<text x="435.4" y="471.6" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 435.4 467.3)">byt B</text>
+<text x="435.4" y="483.1" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 435.4 467.3)">7,6 m²</text>
 <text x="498.3" y="487.1" class="lblrm" text-anchor="middle" style="font-size:9.5px" >Obývák + KK</text>
 <text x="498.3" y="497.5" class="lblrm" text-anchor="middle" style="font-size:9.5px" >byt B</text>
 <text x="498.3" y="507.0" class="lblar" text-anchor="middle" style="font-size:7.5px" >17,7 m²</text>
@@ -491,10 +496,12 @@
 <text x="474.0" y="135.0" class="lblrm" text-anchor="middle" style="font-size:11.5px" >Dětský pokoj</text>
 <text x="474.0" y="147.6" class="lblrm" text-anchor="middle" style="font-size:11.5px" >byt B</text>
 <text x="474.0" y="159.1" class="lblar" text-anchor="middle" style="font-size:9.5px" >17,7 m²</text>
-<text x="386.8" y="549.0" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 386.8 551.0)">Předsíň — byt C</text>
-<text x="386.8" y="560.5" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 386.8 551.0)">3,6 m²</text>
-<text x="386.8" y="465.3" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 386.8 467.3)">Obývací pokoj — byt C</text>
-<text x="386.8" y="476.8" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 386.8 467.3)">7,6 m²</text>
+<text x="386.8" y="542.7" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 386.8 551.0)">Předsíň</text>
+<text x="386.8" y="555.3" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 386.8 551.0)">byt C</text>
+<text x="386.8" y="566.8" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 386.8 551.0)">3,6 m²</text>
+<text x="386.8" y="459.0" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 386.8 467.3)">Obývací pokoj</text>
+<text x="386.8" y="471.6" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 386.8 467.3)">byt C</text>
+<text x="386.8" y="483.1" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 386.8 467.3)">7,6 m²</text>
 <text x="323.7" y="487.1" class="lblrm" text-anchor="middle" style="font-size:9.5px" >Obývák + KK</text>
 <text x="323.7" y="497.5" class="lblrm" text-anchor="middle" style="font-size:9.5px" >byt C</text>
 <text x="323.7" y="507.0" class="lblar" text-anchor="middle" style="font-size:7.5px" >17,8 m²</text>
@@ -563,7 +570,7 @@
 <text x="40.0" y="789.0" class="sub" >Pozemek: ul. Kouřimského, Pelhřimov — nová odbočka mezi Optokonem a Wehou</text>
 <text x="40.0" y="804.0" class="sub" >Generováno ze src/spec.js · 23. 8. 2026 · 18 × 56 m, etapa 1 = 18 × 28 m, rastr 7 m</text>
 <text x="40.0" y="819.0" class="warn" >NENÍ projektová dokumentace — nástroj na hledání poměrů ploch před zadáním projektantovi.</text>
-<text x="977.0" y="722.0" class="sub" text-anchor="end">patro 308 m² · světlá výška 2,70 m</text>
+<text x="977.0" y="722.0" class="sub" text-anchor="end">patro 413 m² · světlá výška 2,70 m</text>
 <rect x="707.0" y="794.0" width="67.5" height="6.0" class="frame" />
 <rect x="774.5" y="794.0" width="67.5" height="6.0" class="wall" />
 <rect x="842.0" y="794.0" width="67.5" height="6.0" class="frame" />

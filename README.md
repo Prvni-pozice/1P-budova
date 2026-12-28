@@ -4,8 +4,8 @@ Nástroj na hledání dispozice, ne architektonický projekt. Model se **generuj
 ze specu** — geometrie, plochy i dimenze rozvodů. Když se změní číslo ve spec,
 přepočítá se všechno ostatní.
 
-Budova má dvě verze dispozice ve stejné obálce. Přepínají se v panelu vlevo
-nahoře (a drží se v adrese za `#`):
+Verze se přepínají v panelu vlevo nahoře (a drží se v adrese za `#`).
+**Aktuální směr je F**, otevírá se jako výchozí:
 
 | | verze | spec | co je uvnitř |
 |---|---|---|---|
@@ -14,24 +14,29 @@ nahoře (a drží se v adrese za `#`):
 | **C** | nudle 3+kk | `src/spec-nudle.js` | přízemí jako B, patro = 3 nudle 84 m² přes celý rozpon |
 | **D** | vesnička | `src/spec-vesnice.js` | žádná hala — kontejnerové buňky kolem návsi na celém pozemku |
 | **E** | sklad + kanceláře | `src/spec-sklad.js` | kanceláře ve 2 podlažích na východě, zbytek sklad; hala usazená na pozemek s dokovými rampami |
+| **F** | celá hala s dokem | `src/spec-hala.js` | 18 × 56 m najednou: kanceláře, 5 bytů, sklad a venkovní rampa pro kamion z čela |
 
 ```bash
 npm install
-npm run dev          # http://116.203.103.27:5186/       (verze A)
+npm run dev          # http://116.203.103.27:5186/       (verze F)
+                     # http://116.203.103.27:5186/#firma (verze A)
                      # http://116.203.103.27:5186/#byty  (verze B)
                      # http://116.203.103.27:5186/#nudle (verze C)
                      # http://116.203.103.27:5186/#vesnice (verze D)
                      # http://116.203.103.27:5186/#sklad (verze E)
+npm test             # všechny testy souběžně + audit (pár vteřin)
 node test_spec.mjs   # kontrola varianty A (151 kontrol)
 node test_byty.mjs   # kontrola varianty B (byty, pavlač, požární úseky)
 node test_nudle.mjs  # kontrola varianty C (nudle, chodba, střešní okna)
 node test_vesnice.mjs # kontrola varianty D (modularita, rozestupy, chodníky)
 node test_sklad.mjs  # kontrola varianty E (odstupy na pozemku, doky, rampa,
                      # hloubka manipulační plochy, otočka, průchodnost)
+node test_hala.mjs   # kontrola varianty F (dok, zacouvání soupravy, byty, sklad)
 node audit.mjs       # projektantský audit všech verzí: kolize předmětů,
-                     # přesahy přes stěny, věci ve vstupech, rozvody
+                     # přesahy přes stěny, věci zapuštěné v obvodové zdi,
+                     # sloupy rámů ve dveřích, věci ve vstupech, rozvody
                      # v prostupech (0 nálezů)
-node plans.mjs       # 2D výkresy hal → plans/, plans/byty/, plans/nudle/, plans/sklad/
+node plans.mjs       # 2D výkresy hal → plans/, plans/byty/, plans/nudle/, plans/sklad/, plans/hala/
                      # půdorysy, 2 řezy, situace a 4 pohledy (fasády)
                      # (verze D výkresy zatím nemá)
 node export.mjs nudle # ZIP ke stažení → export/budova-1P-nudle-vykresy.zip
@@ -309,12 +314,11 @@ Celkem verze C: 5 jednotek, 917 m² podlahové plochy, výnos jednotek
 z lodních kontejnerů** rozeseté po celém pozemku 2360/110 (~2 850 m²).
 Vjezd v SV rohu od kruhového objezdu.
 
-Tvar pozemku (přeměřeno z katastrální mapy 29. 8., kalibrace přes výměru;
-měřítko ověřené průměrem kruháče ~31 m): **protáhlý lichoběžník** — jih
-~81 m, sever ~65 m včetně oblouku u kruháče, hloubka ~40–45 m, dlouhá osa
-pootočená ~21° od V–Z. Model drží osový obdélník **72 × 40 m** (2 880 m²),
-který sedí poměrem ~1,8; pootočení a zkosené rohy se doladí až nad
-geodetickým zaměřením.
+Model drží osový obdélník **72 × 40 m** (2 880 m²), odhadnutý 29. 8. z obrázku
+katastrální mapy. **Přesný tvar parcely (28. 12.) je jiný** — jih 78,5 m, západ
+42,2 m, sever rovně jen 47,7 m a severovýchodní roh ukusuje točna. Má ho zatím
+jen varianta F; D a E stojí pořád na obdélníku. U varianty E se na sever nevejde
+zároveň hala 35 m a otočka 22 m za ní, takže by se musela přeskládat.
 
 - **Buňka = 2× 40' kontejner podélně vedle sebe**, uvnitř propojený bez
   příčky: 12,19 × 4,88 m ≈ 59 m². K tomu sólo 40' (30 m²) a 20' (15 m²).
@@ -447,6 +451,83 @@ prostředního doku a vlečná kružnice otočky. Trávník se kolem dvora rozpa
 na dlaždice (`groundPatches`) — celistvá rovina by manipulační plochu pod
 sebou zakryla.
 
+## Verze F — celá hala s čelním dokem (zadání 28. 12. 2026)
+
+Zadání: stavět rovnou celých ~1 000 m², vepředu kanceláře, za nimi (zatím na
+zkoušku) byty, zbytek normální sklad. K tomu **druhý vjezd do skladu z čela
+budovy podél severní stěny**: kamion stojí níž, takže ložná plocha návěsu je
+v rovině s podlahou skladu. Upřesnění téhož dne: couvá se **ze silnice od začátku
+točny**, návěs zajede asi 2 m pod střechu, kabina smí stát na hraně pozemku,
+budova má být co nejblíž ulici a pruh za dokem slouží k chystání zásilek.
+
+```
+hala        56 × 18 m    1 008 m² zastavěné, 1 256 m² podlah
+pozemek     2 864 m²     skutečný tvar parcely 2360/110, k. ú. Pelhřimov
+kanceláře   x 0–7        2 podlaží (kuchyňka, zázemí a chodba zasahují za byty)
+byty        x 7–21       2× 2+kk v přízemí, 3× 2+kk v patře s pavlačí
+sklad       x 21–56      587 m² přes plnou výšku, 2 vrata 4,0 × 4,2 m ze dvora
+chystání    x 0–28, z 11,8–18   174 m², 33 palet (celý návěs) a ulička 3,1 m
+čelní dok   vrata 3,6 × 3,4 m, návěs 2,2 m uvnitř, rampa 7,1 %, hrana −1,20 m
+dvůr        sever, hloubka 21 m, vjezd z točny, 14 stání; 5 stání před kancelářemi
+```
+
+### Pozemek a umístění
+
+Lomové body parcely, silnice a točny jsou z **RÚIAN (ČÚZK)**, staženo 28. 12. 2026
+z veřejné služby `ags.cuzk.cz/arcgis/rest/services/RUIAN`. Jih 78,5 m, západ
+42,2 m, sever rovně 47,7 m, výměra 2 864 m². Pás silnice má mezi parcelami 13,4 m,
+točna Ø 31,3 m a leží přímo u severovýchodního rohu. Osa budovy jde podél jižní
+hranice, „sever“ modelu míří asi 22° na západ od skutečného.
+
+**Polohu haly určuje délka kamionu.** Souprava 16,65 m s návěsem 2,2 m uvnitř
+potřebuje před vraty 14,45 m, blíž k silnici budova nemůže. Dalších 56 m haly
+a 2 m od západní hranice se tam vejde, jen když hala stojí **3 m od jižní
+hranice**. Severněji se pozemek zužuje:
+
+| odstup od jihu | nejdelší hala |
+|---|---|
+| 3 m | 56 m (1 008 m²) — tak je to v modelu |
+| 8 m | 53,8 m |
+| 12 m | 49,8 m, tedy 49 m po rastru (882 m²) |
+| u severní hranice (22 m) | 33,8 m |
+
+### Rampa a couvání
+
+Kamion přijede po silnici k začátku točny a odtud couvá obloukem 107° rovnou do
+doku, na stranu řidiče. Po nakládce vyjede do točny a otočí se v ní. Stopa vede
+jen po silnici, točně a vlastním pozemku, k protější straně silnice zbývá 5,8 m.
+Počítá to `src/truck.js`; stejný výpočet kreslí žlutou plochu ve 3D i v situaci.
+Rozšíření rampy kopíruje stopu soupravy s odstupem 0,4 m.
+
+V modelu je terén rovina, takže návěs při nakládce **stojí ve sklonu 7,1 %**, zádí
+dolů. Výrobci doků uvádějí jako strop 10 %; pro ruční paletový vozík se
+u novostaveb počítá nejvýš 6 %.
+
+**Skutečný terén doku nahrává.** Podle vrstevnic ZTM 5 (po 1 m) je u kabiny asi
+512,6 m, u průčelí 513–514 m a na západním konci haly 515,5 m. S podlahou kolem
+513,8 m by silnice u doku ležela o těch 1,2 m níž sama, rampa by byla skoro
+vodorovná a voda by netekla k vratům. Cenou je zářez do 1,7 m na západě. Platí
+to, jen když silnice půjde po terénu — rozhodne její projekt a zaměření.
+
+### Otevřené otázky
+
+- **Tři metry od jižní hranice.** Vede tam chodník, schodiště na pavlač a okna
+  bytů. Požárně nebezpečný prostor ani odstupy obytných oken od souseda
+  2360/109 nejsou ověřené. Kdyby nevyšly, řeší to hala 49 m se 12 m odstupem.
+- **Výšky.** Kóta podlahy proti silnici, viz výš.
+- **Vozovka.** Katastr zná jen pás 13,4 m, ne obrubníky, chodník ani ostrůvek
+  v točně. Souprava z pásu potřebuje 7,6 m od naší hranice.
+- **Dráha kamionu** je ideální výpočet (rejd 40°, rezerva 0,3 m na stranu).
+  Projektant ji musí ověřit normovou šablonou vlečných křivek.
+- **Voda a led.** Dokud rampa klesá k budově, teče déšť k hraně skladu: žlab,
+  jímka s čerpadlem, vyhřívání nebo posyp.
+- **Ze dvora ke vchodům bytů** se jde kolem celé haly, proto mají stání před
+  kancelářemi.
+- **Byty vedle chystání**: požární a hluková stěna, provoz v noci.
+- **Ložnice bytů v patře** mají jen střešní okna, zázemí v přízemí je bez
+  denního světla.
+- **Ekonomika** (náklady, nájmy) se pro F zatím nepočítala.
+
 ## Investiční náklady
 
 Model počítá jen PROVOZ (`spec.economy` — roční tržby a náklady). Investice
@@ -517,6 +598,17 @@ node export.mjs nudle                                   # ZIP
   takže jde s ním; co se po zmenšení bloku nevejde, se zahodí a nahlásí
   v souhrnu jako „nevešlo se“ — model radši přizná díru, než aby lhal.
 
+## Grafika a výkon
+
+Obraz se dokončuje podle Windflightu (`src/postfx.js`): zastínění koutů, záře
+svítidel, doladění barev a vyhlazení hran. Denní doba i kvalita se přepínají
+v panelu, nebo adresou: `?svetlo=zlata|den|vecer&grafika=nizka|vysoka#hala`.
+
+- `src/batch.js` po vygenerování slučuje nehybné díly. Nudle klesla z 3 689
+  na 257 kreslicích příkazů na snímek, sklad z 1 889 na 138.
+- Kreslí se jen při změně; stíny se přepočítají, jen když se změní model.
+- V režimu Auto se kvalita sníží, když zařízení nestíhá, a zpátky už neskáče.
+
 ## Soubory
 
 ```
@@ -525,13 +617,19 @@ src/spec-byty.js zadání verze B (byty + jednotka 5); obálku bere ze spec.js
 src/spec-nudle.js zadání verze C (nudle) — přízemí přebírá ze spec-byty.js
 src/spec-vesnice.js zadání verze D (vesnička) — vlastní generátor village.js
 src/spec-sklad.js zadání verze E (sklad + kanceláře) včetně celého areálu
-src/yard.js      areál verze E: pozemek, zapuštěný dvůr, doky, rampa, plot
+src/spec-hala.js zadání verze F (celá hala s čelním dokem)
+src/yard.js      areál verzí E a F: pozemek, doky, rampa, plot, auta, čelní dok
+src/truck.js     zacouvání soupravy 16,65 m do čelního doku (bez Three)
 src/variants.js  rozcestník verzí pro model, testy, audit i výkresy
 src/mep.js       přepočet rozvodů (bez závislosti na Three → jde testovat v Node)
 src/building.js  geometrie: plášť, otvory, střecha, bloky, potrubí
 src/cutaway.js   otevírání obálky podle kamery
-src/env.js       Miami sunset (převzato z flightsim)
-src/quality.js   adaptivní kvalita (kopie z flightsim)
+src/env.js       obloha, světlo a krajina ve třech denních dobách
+src/haze.js      opar do dálky (z Windflightu)
+src/postfx.js    dokončení obrazu (z Windflightu)
+src/textures.js  povrchy s reliéfem, generují se v prohlížeči
+src/batch.js     slučování nehybných dílů kvůli výkonu
+src/quality.js   adaptivní kvalita
 src/fitout.js    vybavení místností + normové počty (taky bez Three)
                  židle se umísťují přes seat(), rotaci nikdy nepiš ručně
 src/walk.js      mřížkový pathfinder — průchodnost patra pro walk test

@@ -38,14 +38,14 @@
 </style>
 <rect class="bg" x="0" y="0" width="1137" height="575"/>
 <rect x="733.2" y="235.3" width="32.4" height="89.1" class="beyond" />
-<rect x="803.4" y="304.4" width="43.2" height="20.0" class="beyond" />
+<rect x="802.0" y="304.4" width="43.2" height="20.0" class="beyond" />
 <rect x="818.3" y="301.4" width="13.5" height="22.9" class="beyond" />
-<rect x="803.4" y="304.4" width="43.2" height="20.0" class="beyond" />
-<rect x="803.4" y="304.4" width="43.2" height="20.0" class="beyond" />
+<rect x="802.0" y="304.4" width="43.2" height="20.0" class="beyond" />
+<rect x="802.0" y="304.4" width="43.2" height="20.0" class="beyond" />
 <rect x="818.3" y="301.4" width="13.5" height="22.9" class="beyond" />
 <rect x="818.3" y="301.4" width="13.5" height="22.9" class="beyond" />
-<rect x="803.4" y="304.4" width="43.2" height="20.0" class="beyond" />
-<rect x="803.4" y="304.4" width="43.2" height="20.0" class="beyond" />
+<rect x="802.0" y="304.4" width="43.2" height="20.0" class="beyond" />
+<rect x="802.0" y="304.4" width="43.2" height="20.0" class="beyond" />
 <rect x="818.3" y="301.4" width="13.5" height="22.9" class="beyond" />
 <rect x="818.3" y="301.4" width="13.5" height="22.9" class="beyond" />
 <rect x="713.0" y="304.4" width="43.2" height="20.0" class="beyond" />
@@ -61,9 +61,9 @@
 <rect x="664.4" y="302.8" width="16.2" height="21.6" class="beyond" />
 <rect x="761.5" y="300.1" width="64.8" height="24.3" class="beyond" />
 <rect x="744.5" y="274.4" width="16.2" height="50.0" class="beyond" />
-<rect x="791.3" y="296.0" width="59.4" height="28.4" class="beyond" />
-<rect x="833.1" y="301.4" width="13.5" height="22.9" class="beyond" />
-<rect x="833.1" y="301.4" width="13.5" height="22.9" class="beyond" />
+<rect x="785.9" y="296.0" width="59.4" height="28.4" class="beyond" />
+<rect x="831.8" y="301.4" width="13.5" height="22.9" class="beyond" />
+<rect x="831.8" y="301.4" width="13.5" height="22.9" class="beyond" />
 <rect x="795.3" y="301.4" width="13.5" height="22.9" class="beyond" />
 <rect x="795.3" y="301.4" width="13.5" height="22.9" class="beyond" />
 <rect x="711.6" y="267.7" width="24.3" height="56.7" class="beyond" />
@@ -115,7 +115,7 @@
 <rect x="239.1" y="300.1" width="21.6" height="24.3" class="beyond" />
 <rect x="239.1" y="300.1" width="21.6" height="24.3" class="beyond" />
 <rect x="260.0" y="297.4" width="20.3" height="27.0" class="beyond" />
-<rect x="97.3" y="292.0" width="18.9" height="32.4" class="beyond" />
+<rect x="102.8" y="292.0" width="18.9" height="32.4" class="beyond" />
 <rect x="266.8" y="308.2" width="14.9" height="16.2" class="beyond" />
 <rect x="233.7" y="323.3" width="8.1" height="1.1" class="beyond" />
 <rect x="139.2" y="323.3" width="8.1" height="1.1" class="beyond" />
@@ -123,11 +123,11 @@
 <rect x="123.0" y="259.6" width="72.9" height="64.8" class="beyond" />
 <rect x="255.3" y="259.6" width="29.7" height="64.8" class="beyond" />
 <rect x="128.4" y="265.0" width="48.6" height="59.4" class="beyond" />
-<rect x="98.7" y="235.3" width="32.4" height="89.1" class="beyond" />
+<rect x="102.8" y="235.3" width="32.4" height="89.1" class="beyond" />
 <rect x="819.6" y="178.6" width="24.3" height="56.7" class="beyond" />
 <rect x="792.6" y="178.6" width="24.3" height="56.7" class="beyond" />
 <rect x="767.6" y="202.9" width="9.4" height="32.4" class="beyond" />
-<rect x="837.8" y="212.3" width="12.2" height="22.9" class="beyond" />
+<rect x="833.1" y="212.3" width="12.2" height="22.9" class="beyond" />
 <rect x="826.4" y="234.2" width="8.1" height="1.1" class="beyond" />
 <rect x="783.1" y="234.2" width="8.1" height="1.1" class="beyond" />
 <rect x="733.2" y="215.3" width="81.0" height="20.0" class="beyond" />
@@ -143,11 +143,11 @@
 <rect x="715.4" y="212.3" width="14.0" height="22.9" class="beyond" />
 <rect x="702.8" y="215.0" width="12.2" height="20.3" class="beyond" />
 <rect x="702.8" y="215.0" width="12.2" height="20.3" class="beyond" />
-<rect x="187.8" y="181.3" width="81.0" height="54.0" class="beyond" />
-<rect x="104.1" y="181.3" width="81.0" height="54.0" class="beyond" />
-<rect x="227.0" y="194.8" width="35.1" height="40.5" class="beyond" />
-<rect x="187.8" y="184.0" width="21.6" height="51.3" class="beyond" />
-<rect x="160.8" y="184.0" width="21.6" height="51.3" class="beyond" />
+<rect x="233.7" y="181.3" width="43.2" height="54.0" class="beyond" />
+<rect x="186.4" y="181.3" width="43.2" height="54.0" class="beyond" />
+<rect x="133.8" y="194.8" width="35.1" height="40.5" class="beyond" />
+<rect x="143.3" y="184.0" width="21.6" height="51.3" class="beyond" />
+<rect x="120.3" y="184.0" width="21.6" height="51.3" class="beyond" />
 <rect x="104.1" y="192.1" width="10.8" height="43.2" class="beyond" />
 <rect x="98.0" y="159.7" width="4.1" height="32.4" class="beyond" />
 <rect x="98.0" y="159.7" width="4.1" height="32.4" class="beyond" />
@@ -266,21 +266,32 @@
 <rect x="660.3" y="169.1" width="5.4" height="66.2" class="partfire" />
 <rect x="534.2" y="169.1" width="5.4" height="66.2" class="partfire" />
 <rect x="408.4" y="169.1" width="5.4" height="66.2" class="partfire" />
-<text x="757.5" y="294.7" class="lblrm" text-anchor="middle">Komunitní prostor</text>
-<text x="757.5" y="306.7" class="lblar" text-anchor="middle">sv. v. 3,00</text>
-<text x="568.5" y="294.7" class="lblrm" text-anchor="middle">Lobby / recepce / bar</text>
-<text x="568.5" y="306.7" class="lblar" text-anchor="middle">sv. v. 3,00</text>
-<text x="379.5" y="259.6" class="lblrm" text-anchor="middle">Jump aréna</text>
-<text x="379.5" y="271.6" class="lblar" text-anchor="middle">přes 2 podlaží · 6,00–7,06</text>
-<text x="190.5" y="259.6" class="lblrm" text-anchor="middle">Sdílená dílna</text>
-<text x="190.5" y="271.6" class="lblar" text-anchor="middle">přes 2 podlaží · 6,00–7,06</text>
-<text x="773.7" y="202.9" class="lblrm" text-anchor="middle">Rezerva k pronájmu</text>
-<text x="773.7" y="214.9" class="lblar" text-anchor="middle">shell · sv. v. 2,70</text>
-<text x="622.5" y="202.9" class="lblrm" text-anchor="middle">Schodišťové jádro</text>
-<text x="622.5" y="214.9" class="lblar" text-anchor="middle">výstup do chodby</text>
-<text x="528.0" y="202.9" class="lblrm" text-anchor="middle">Fitness</text>
-<text x="528.0" y="214.9" class="lblar" text-anchor="middle">volné váhy · sv. v. 2,70</text>
-<text x="679.2" y="178.6" class="lblar" text-anchor="middle">chodba</text>
+<text x="714.3" y="294.7" class="lblrm" text-anchor="middle" style="font-size:9.5px">Schodiště a výtah</text>
+<text x="714.3" y="306.7" class="lblar" text-anchor="middle" style="font-size:9.5px">sv. v. 3,00</text>
+<text x="808.8" y="294.7" class="lblrm" text-anchor="middle" style="font-size:8px">Komunitní prostor</text>
+<text x="808.8" y="306.7" class="lblar" text-anchor="middle" style="font-size:8px">sv. v. 3,00</text>
+<text x="626.5" y="294.7" class="lblrm" text-anchor="middle" style="font-size:8px">Koupelna a WC</text>
+<text x="626.5" y="306.7" class="lblar" text-anchor="middle" style="font-size:8px">sv. v. 3,00</text>
+<text x="571.2" y="294.7" class="lblrm" text-anchor="middle" style="font-size:8px">Předsíň</text>
+<text x="513.1" y="294.7" class="lblrm" text-anchor="middle" style="font-size:8px">Kuchyňský kout</text>
+<text x="513.1" y="306.7" class="lblar" text-anchor="middle" style="font-size:8px">sv. v. 3,00</text>
+<text x="321.5" y="294.7" class="lblrm" text-anchor="middle" style="font-size:8px">Koupelna a WC</text>
+<text x="321.5" y="306.7" class="lblar" text-anchor="middle" style="font-size:8px">sv. v. 3,00</text>
+<text x="376.8" y="294.7" class="lblrm" text-anchor="middle" style="font-size:8px">Předsíň</text>
+<text x="434.9" y="294.7" class="lblrm" text-anchor="middle" style="font-size:8px">Kuchyňský kout</text>
+<text x="434.9" y="306.7" class="lblar" text-anchor="middle" style="font-size:8px">sv. v. 3,00</text>
+<text x="190.5" y="259.6" class="lblrm" text-anchor="middle" style="font-size:11.5px">Sdílená dílna</text>
+<text x="190.5" y="271.6" class="lblar" text-anchor="middle" style="font-size:9.5px">přes celou výšku</text>
+<text x="808.8" y="205.6" class="lblrm" text-anchor="middle" style="font-size:8px">WC a úklid patra</text>
+<text x="808.8" y="217.6" class="lblar" text-anchor="middle" style="font-size:8px">sv. v. 2,70</text>
+<text x="714.3" y="205.6" class="lblrm" text-anchor="middle" style="font-size:9.5px">Podesta schodiště</text>
+<text x="714.3" y="217.6" class="lblar" text-anchor="middle" style="font-size:9.5px">sv. v. 2,70</text>
+<text x="575.7" y="205.6" class="lblrm" text-anchor="middle" style="font-size:9.5px">Obývák + KK</text>
+<text x="575.7" y="217.6" class="lblar" text-anchor="middle" style="font-size:9.5px">sv. v. 2,70</text>
+<text x="498.3" y="205.6" class="lblrm" text-anchor="middle" style="font-size:9.5px">Obývák + KK</text>
+<text x="498.3" y="217.6" class="lblar" text-anchor="middle" style="font-size:9.5px">sv. v. 2,70</text>
+<text x="323.7" y="205.6" class="lblrm" text-anchor="middle" style="font-size:9.5px">Obývák + KK</text>
+<text x="323.7" y="217.6" class="lblar" text-anchor="middle" style="font-size:9.5px">sv. v. 2,70</text>
 <line x1="852.0" y1="324.4" x2="888.0" y2="324.4" class="lead" />
 <circle cx="892.0" cy="324.4" r="2.4" fill="#2b2f36"/>
 <text x="898.0" y="327.9" class="dimt" >± 0,000 — podlaha přízemí</text>
@@ -347,7 +358,6 @@
 <text x="40.0" y="535.4" class="sub" >Pozemek: ul. Kouřimského, Pelhřimov — nová odbočka mezi Optokonem a Wehou</text>
 <text x="40.0" y="550.4" class="sub" >Generováno ze src/spec.js · 23. 8. 2026 · 18 × 56 m, etapa 1 = 18 × 28 m, rastr 7 m</text>
 <text x="40.0" y="565.4" class="warn" >NENÍ projektová dokumentace — nástroj na hledání poměrů ploch před zadáním projektantovi.</text>
-<text x="1097.0" y="468.4" class="sub" text-anchor="end">aréna a dílna přes dvě podlaží · vestavěné patro nad lobby a kancelářemi</text>
 <rect x="827.0" y="540.4" width="67.5" height="6.0" class="frame" />
 <rect x="894.5" y="540.4" width="67.5" height="6.0" class="wall" />
 <rect x="962.0" y="540.4" width="67.5" height="6.0" class="frame" />

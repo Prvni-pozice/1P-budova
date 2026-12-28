@@ -37,8 +37,10 @@ export class Cutaway {
     this._v = new THREE.Vector3()
   }
 
+  /** Vrací false, 'fade', nebo 'visibility' (něco zmizelo → překreslit stíny). */
   update(camera, dt) {
     const S = this.spec
+    let changed = false
     const cx = camera.position.x
     const cz = camera.position.z
     // noInside: u vesničky (varianta D) „uvnitř budovy“ neexistuje — kamera
@@ -60,6 +62,8 @@ export class Cutaway {
     const roofT = this.mode === 'solid' ? 1 : t * (1 - looksDown)
 
     const k = 1 - Math.exp(-dt * 8)
+    this.inside = inside
+    this.roofShown = inside && this.mode !== 'open' ? 1 : roofT * (this.mode === 'open' ? 0 : 1)
 
     for (const it of this.items) {
       let target
@@ -74,6 +78,8 @@ export class Cutaway {
         const facing = this._v.dot(it.outward) > 0
         target = facing ? it.base * (0.09 + 0.91 * t) : it.base
       }
+      const before = it.mesh.visible
+      if (it.cur !== target) changed ||= 'fade'
       it.cur += (target - it.cur) * k
       if (Math.abs(target - it.cur) < 0.004) it.cur = target   // ať nezůstane viset mezi
       const m = it.mesh.material
@@ -90,6 +96,8 @@ export class Cutaway {
         m.depthWrite = it.cur > 0.9
         it.mesh.visible = it.cur > 0.012
       }
+      if (it.mesh.visible !== before) changed = 'visibility'
     }
+    return changed
   }
 }

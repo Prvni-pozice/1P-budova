@@ -132,8 +132,8 @@
 <rect x="407.0" y="288.9" width="22.9" height="122.4" class="void" />
 <rect x="407.3" y="387.0" width="22.5" height="50.4" class="void" />
 <text x="418.5" y="446.4" class="lblsm" text-anchor="middle">souprava 16,5 m</text>
-<polygon points="516.2,291.6 512.2,302.4 520.2,302.4" class="wall" />
-<text x="508.2" y="309.6" class="lblsm" text-anchor="end">únik ze skladu + schodiště do dvora</text>
+<polygon points="520.7,291.6 516.7,302.4 524.7,302.4" class="wall" />
+<text x="512.7" y="309.6" class="lblsm" text-anchor="end">únik ze skladu + schodiště do dvora</text>
 <circle cx="225.0" cy="324.0" r="99.0" fill="none" stroke="#a3453c" stroke-width="1.2" stroke-dasharray="7 5"/>
 <text x="225.0" y="324.0" class="lblrm" text-anchor="middle">OTOČKA Ø 22 m</text>
 <text x="225.0" y="336.0" class="lblsm" text-anchor="middle">plocha za budovou 22 × 40 m</text>

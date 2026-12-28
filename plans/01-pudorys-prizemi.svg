@@ -69,6 +69,7 @@
 <text x="898.0" y="96.0" class="axis" text-anchor="middle">B</text>
 <rect x="96.0" y="92.0" width="756.0" height="6.8" class="wall" />
 <rect x="96.0" y="571.3" width="756.0" height="6.8" class="wall" />
+<rect x="845.3" y="92.0" width="6.8" height="486.0" class="wall" />
 <rect x="845.3" y="92.0" width="6.8" height="486.0" class="glassw" />
 <rect x="96.0" y="92.0" width="6.8" height="486.0" class="walltemp" />
 <line x1="845.3" y1="537.5" x2="852.0" y2="537.5" class="thin" />
@@ -125,8 +126,8 @@
 <rect x="282.3" y="227.0" width="5.4" height="343.4" class="partfire" />
 <rect x="218.3" y="225.6" width="66.7" height="2.7" class="part" />
 <rect x="103.6" y="225.6" width="86.1" height="2.7" class="part" />
-<polygon points="846.6,524.5 803.4,524.5 803.4,502.9 846.6,502.9" class="furn" />
-<polygon points="846.6,501.9 803.4,501.9 803.4,480.3 846.6,480.3" class="furn" />
+<polygon points="845.3,524.5 802.0,524.5 802.0,502.9 845.3,502.9" class="furn" />
+<polygon points="845.3,501.9 802.0,501.9 802.0,480.3 845.3,480.3" class="furn" />
 <polygon points="818.3,523.7 831.8,523.7 831.8,537.8 818.3,537.8" class="furn" />
 <polygon points="831.8,481.1 818.3,481.1 818.3,467.0 831.8,467.0" class="furn" />
 <polygon points="802.9,524.5 759.7,524.5 759.7,502.9 802.9,502.9" class="furn" />
@@ -137,8 +138,8 @@
 <polygon points="759.1,501.9 715.9,501.9 715.9,480.3 759.1,480.3" class="furn" />
 <polygon points="730.8,523.7 744.3,523.7 744.3,537.8 730.8,537.8" class="furn" />
 <polygon points="744.3,481.1 730.8,481.1 730.8,467.0 744.3,467.0" class="furn" />
-<polygon points="846.6,427.3 803.4,427.3 803.4,405.7 846.6,405.7" class="furn" />
-<polygon points="846.6,404.7 803.4,404.7 803.4,383.1 846.6,383.1" class="furn" />
+<polygon points="845.3,427.3 802.0,427.3 802.0,405.7 845.3,405.7" class="furn" />
+<polygon points="845.3,404.7 802.0,404.7 802.0,383.1 845.3,383.1" class="furn" />
 <polygon points="818.3,426.5 831.8,426.5 831.8,440.6 818.3,440.6" class="furn" />
 <polygon points="831.8,383.9 818.3,383.9 818.3,369.8 831.8,369.8" class="furn" />
 <polygon points="802.9,427.3 759.7,427.3 759.7,405.7 802.9,405.7" class="furn" />
@@ -155,26 +156,26 @@
 <polygon points="814.9,255.3 814.9,204.1 837.8,204.1 837.8,255.3" class="furn" />
 <polygon points="764.3,200.7 815.5,200.7 815.5,223.6 764.3,223.6" class="furn" />
 <polygon points="803.4,248.6 781.8,248.6 781.8,227.0 803.4,227.0" class="furn" />
-<polygon points="830.4,574.6 808.8,574.6 808.8,562.5 830.4,562.5" class="furn" />
-<polygon points="806.1,574.6 784.5,574.6 784.5,562.5 806.1,562.5" class="furn" />
-<polygon points="781.8,574.6 760.2,574.6 760.2,562.5 781.8,562.5" class="furn" />
-<polygon points="757.5,574.6 735.9,574.6 735.9,562.5 757.5,562.5" class="furn" />
+<polygon points="830.4,571.3 808.8,571.3 808.8,559.1 830.4,559.1" class="furn" />
+<polygon points="806.1,571.3 784.5,571.3 784.5,559.1 806.1,559.1" class="furn" />
+<polygon points="781.8,571.3 760.2,571.3 760.2,559.1 781.8,559.1" class="furn" />
+<polygon points="757.5,571.3 735.9,571.3 735.9,559.1 757.5,559.1" class="furn" />
 <polygon points="669.1,416.0 669.1,394.4 681.2,394.4 681.2,416.0" class="furn" />
 <polygon points="669.1,391.7 669.1,370.1 681.2,370.1 681.2,391.7" class="furn" />
 <polygon points="669.1,367.4 669.1,345.8 681.2,345.8 681.2,367.4" class="furn" />
 <polygon points="714.3,440.3 681.9,440.3 681.9,407.9 714.3,407.9" class="furn" />
 <polygon points="664.4,321.5 664.4,305.3 686.0,305.3 686.0,321.5" class="furn" />
 <polygon points="667.0,218.9 667.0,202.7 683.3,202.7 683.3,218.9" class="furn" />
-<polygon points="826.4,110.9 761.5,110.9 761.5,94.7 826.4,94.7" class="furn" />
-<polygon points="760.7,112.9 744.5,112.9 744.5,95.4 760.7,95.4" class="furn" />
-<polygon points="850.6,166.3 791.3,166.3 791.3,147.4 850.6,147.4" class="furn" />
-<polygon points="846.6,144.9 833.1,144.9 833.1,130.9 846.6,130.9" class="furn" />
-<polygon points="833.1,167.3 846.6,167.3 846.6,181.4 833.1,181.4" class="furn" />
+<polygon points="826.4,115.0 761.5,115.0 761.5,98.8 826.4,98.8" class="furn" />
+<polygon points="760.7,116.3 744.5,116.3 744.5,98.8 760.7,98.8" class="furn" />
+<polygon points="845.3,166.3 785.9,166.3 785.9,147.4 845.3,147.4" class="furn" />
+<polygon points="845.3,144.9 831.8,144.9 831.8,130.9 845.3,130.9" class="furn" />
+<polygon points="831.8,167.3 845.3,167.3 845.3,181.4 831.8,181.4" class="furn" />
 <polygon points="808.8,144.9 795.3,144.9 795.3,130.9 808.8,130.9" class="furn" />
 <polygon points="795.3,167.3 808.8,167.3 808.8,181.4 795.3,181.4" class="furn" />
-<polygon points="711.6,94.7 735.9,94.7 735.9,135.2 711.6,135.2" class="furn" />
-<polygon points="684.6,94.7 708.9,94.7 708.9,135.2 684.6,135.2" class="furn" />
-<polygon points="739.3,137.2 739.3,149.4 729.8,149.4 729.8,137.2" class="furn" />
+<polygon points="711.6,98.8 735.9,98.8 735.9,139.3 711.6,139.3" class="furn" />
+<polygon points="684.6,98.8 708.9,98.8 708.9,139.3 684.6,139.3" class="furn" />
+<polygon points="739.3,139.9 739.3,152.1 729.8,152.1 729.8,139.9" class="furn" />
 <polygon points="665.0,146.0 665.0,129.8 677.2,129.8 677.2,146.0" class="furn" />
 <polygon points="665.0,127.1 665.0,110.9 677.2,110.9 677.2,127.1" class="furn" />
 <polygon points="727.8,137.4 719.7,137.4 719.7,129.3 727.8,129.3" class="furn" />
@@ -188,10 +189,10 @@
 <polygon points="582.7,204.7 582.7,192.6 592.1,192.6 592.1,204.7" class="furn" />
 <polygon points="622.5,160.9 622.5,185.1 582.0,185.1 582.0,160.9" class="furn" />
 <polygon points="622.5,135.2 622.5,159.5 582.0,159.5 582.0,135.2" class="furn" />
-<polygon points="648.8,148.7 648.8,132.5 661.0,132.5 661.0,148.7" class="furn" />
-<polygon points="648.8,133.9 648.8,117.6 661.0,117.6 661.0,133.9" class="furn" />
-<polygon points="654.9,116.3 630.6,116.3 630.6,92.0 654.9,92.0" class="furn" />
-<polygon points="627.9,116.3 603.6,116.3 603.6,92.0 627.9,92.0" class="furn" />
+<polygon points="648.8,154.1 648.8,137.9 661.0,137.9 661.0,154.1" class="furn" />
+<polygon points="648.8,139.3 648.8,123.0 661.0,123.0 661.0,139.3" class="furn" />
+<polygon points="654.9,123.0 630.6,123.0 630.6,98.8 654.9,98.8" class="furn" />
+<polygon points="627.9,123.0 603.6,123.0 603.6,98.8 627.9,98.8" class="furn" />
 <polygon points="646.8,168.9 638.7,168.9 638.7,160.8 646.8,160.8" class="furn" />
 <polygon points="606.3,168.9 598.2,168.9 598.2,160.8 606.3,160.8" class="furn" />
 <polygon points="558.4,182.4 570.5,182.4 570.5,201.3 558.4,201.3" class="furn" />
@@ -205,10 +206,10 @@
 <polygon points="499.0,194.6 499.0,178.4 511.1,178.4 511.1,194.6" class="furn" />
 <polygon points="506.4,216.5 498.3,216.5 498.3,208.4 506.4,208.4" class="furn" />
 <polygon points="487.5,216.5 479.4,216.5 479.4,208.4 487.5,208.4" class="furn" />
-<polygon points="549.6,93.4 573.9,93.4 573.9,133.9 549.6,133.9" class="furn" />
-<polygon points="522.6,93.4 546.9,93.4 546.9,133.9 522.6,133.9" class="furn" />
-<polygon points="521.3,121.7 497.0,121.7 497.0,97.4 521.3,97.4" class="furn" />
-<polygon points="496.9,121.7 472.7,121.7 472.7,97.4 496.9,97.4" class="furn" />
+<polygon points="549.6,98.8 573.9,98.8 573.9,139.3 549.6,139.3" class="furn" />
+<polygon points="522.6,98.8 546.9,98.8 546.9,139.3 522.6,139.3" class="furn" />
+<polygon points="521.3,123.0 497.0,123.0 497.0,98.8 521.3,98.8" class="furn" />
+<polygon points="496.9,123.0 472.7,123.0 472.7,98.8 496.9,98.8" class="furn" />
 <polygon points="575.3,175.7 542.9,175.7 542.9,162.2 575.3,162.2" class="furn" />
 <polygon points="518.5,175.0 502.3,175.0 502.3,162.9 518.5,162.9" class="furn" />
 <polygon points="559.0,134.9 551.0,134.9 551.0,126.8 559.0,126.8" class="furn" />
@@ -222,9 +223,9 @@
 <polygon points="649.5,559.1 579.3,559.1 579.3,526.7 649.5,526.7" class="furn" />
 <polygon points="524.0,557.8 491.6,557.8 491.6,544.3 524.0,544.3" class="furn" />
 <polygon points="480.8,545.6 480.8,497.0 491.5,497.0 491.5,545.6" class="furn" />
-<polygon points="518.5,574.0 510.4,574.0 510.4,563.1 518.5,563.1" class="furn" />
-<polygon points="509.9,574.0 501.8,574.0 501.8,563.1 509.9,563.1" class="furn" />
-<polygon points="501.3,574.0 493.2,574.0 493.2,563.1 501.3,563.1" class="furn" />
+<polygon points="518.5,571.3 510.4,571.3 510.4,560.5 518.5,560.5" class="furn" />
+<polygon points="509.9,571.3 501.8,571.3 501.8,560.5 509.9,560.5" class="furn" />
+<polygon points="501.3,571.3 493.2,571.3 493.2,560.5 501.3,560.5" class="furn" />
 <polygon points="630.6,291.8 663.0,291.8 663.0,416.0 630.6,416.0" class="furnkey" />
 <polygon points="625.2,370.1 587.4,370.1 587.4,326.9 625.2,326.9" class="furnkey" />
 <polygon points="642.8,406.5 610.4,406.5 610.4,374.1 642.8,374.1" class="furn" />
@@ -252,11 +253,11 @@
 <polygon points="444.3,164.9 384.9,164.9 384.9,105.5 444.3,105.5" class="furn" />
 <polygon points="374.1,164.9 314.7,164.9 314.7,105.5 374.1,105.5" class="furn" />
 <polygon points="321.5,229.7 289.0,229.7 289.0,105.5 321.5,105.5" class="furnkey" />
-<polygon points="274.2,123.1 201.3,123.1 201.3,93.4 274.2,93.4" class="furn" />
-<polygon points="195.9,123.1 123.0,123.1 123.0,93.4 195.9,93.4" class="furn" />
-<polygon points="255.3,198.6 255.3,125.8 285.0,125.8 285.0,198.6" class="furn" />
+<polygon points="274.2,128.5 201.3,128.5 201.3,98.8 274.2,98.8" class="furn" />
+<polygon points="195.9,128.5 123.0,128.5 123.0,98.8 195.9,98.8" class="furn" />
+<polygon points="255.3,201.9 255.3,129.0 285.0,129.0 285.0,201.9" class="furn" />
 <polygon points="177.0,218.9 128.4,218.9 128.4,205.4 177.0,205.4" class="furn" />
-<polygon points="131.1,227.0 98.7,227.0 98.7,102.8 131.1,102.8" class="furnkey" />
+<polygon points="135.2,227.0 102.8,227.0 102.8,102.8 135.2,102.8" class="furnkey" />
 <polygon points="214.8,518.6 128.4,518.6 128.4,507.8 214.8,507.8" class="furnkey" />
 <polygon points="196.6,557.8 146.6,557.8 146.6,436.3 196.6,436.3" class="furnkey" />
 <polygon points="191.2,390.4 141.2,390.4 141.2,268.9 191.2,268.9" class="furnkey" />
@@ -270,8 +271,8 @@
 <polygon points="261.4,497.7 261.4,461.2 276.2,461.2 276.2,497.7" class="furn" />
 <polygon points="280.3,425.4 260.0,425.4 260.0,411.9 280.3,411.9" class="furn" />
 <polygon points="280.3,395.8 260.0,395.8 260.0,382.3 280.3,382.3" class="furn" />
-<polygon points="115.2,443.3 98.4,443.3 98.4,426.5 115.2,426.5" class="furn" />
-<polygon points="116.3,417.4 97.3,417.4 97.3,403.9 116.3,403.9" class="furn" />
+<polygon points="119.5,443.3 102.8,443.3 102.8,426.5 119.5,426.5" class="furn" />
+<polygon points="121.7,417.4 102.8,417.4 102.8,403.9 121.7,403.9" class="furn" />
 <polygon points="110.8,480.1 110.8,492.3 102.8,492.3 102.8,480.1" class="furn" />
 <polygon points="281.6,229.7 281.6,245.9 266.8,245.9 266.8,229.7" class="furn" />
 <polygon points="241.8,389.0 233.7,389.0 233.7,380.9 241.8,380.9" class="furn" />
@@ -302,19 +303,19 @@
 <line x1="321.5" y1="132.1" x2="289.0" y2="132.1" class="door" />
 <line x1="321.5" y1="123.2" x2="289.0" y2="123.2" class="door" />
 <line x1="321.5" y1="114.4" x2="289.0" y2="114.4" class="door" />
-<line x1="131.1" y1="218.1" x2="98.7" y2="218.1" class="door" />
-<line x1="131.1" y1="209.3" x2="98.7" y2="209.3" class="door" />
-<line x1="131.1" y1="200.4" x2="98.7" y2="200.4" class="door" />
-<line x1="131.1" y1="191.5" x2="98.7" y2="191.5" class="door" />
-<line x1="131.1" y1="182.6" x2="98.7" y2="182.6" class="door" />
-<line x1="131.1" y1="173.8" x2="98.7" y2="173.8" class="door" />
-<line x1="131.1" y1="164.9" x2="98.7" y2="164.9" class="door" />
-<line x1="131.1" y1="156.0" x2="98.7" y2="156.0" class="door" />
-<line x1="131.1" y1="147.2" x2="98.7" y2="147.2" class="door" />
-<line x1="131.1" y1="138.3" x2="98.7" y2="138.3" class="door" />
-<line x1="131.1" y1="129.4" x2="98.7" y2="129.4" class="door" />
-<line x1="131.1" y1="120.5" x2="98.7" y2="120.5" class="door" />
-<line x1="131.1" y1="111.7" x2="98.7" y2="111.7" class="door" />
+<line x1="135.2" y1="218.1" x2="102.8" y2="218.1" class="door" />
+<line x1="135.2" y1="209.3" x2="102.8" y2="209.3" class="door" />
+<line x1="135.2" y1="200.4" x2="102.8" y2="200.4" class="door" />
+<line x1="135.2" y1="191.5" x2="102.8" y2="191.5" class="door" />
+<line x1="135.2" y1="182.6" x2="102.8" y2="182.6" class="door" />
+<line x1="135.2" y1="173.8" x2="102.8" y2="173.8" class="door" />
+<line x1="135.2" y1="164.9" x2="102.8" y2="164.9" class="door" />
+<line x1="135.2" y1="156.0" x2="102.8" y2="156.0" class="door" />
+<line x1="135.2" y1="147.2" x2="102.8" y2="147.2" class="door" />
+<line x1="135.2" y1="138.3" x2="102.8" y2="138.3" class="door" />
+<line x1="135.2" y1="129.4" x2="102.8" y2="129.4" class="door" />
+<line x1="135.2" y1="120.5" x2="102.8" y2="120.5" class="door" />
+<line x1="135.2" y1="111.7" x2="102.8" y2="111.7" class="door" />
 <line x1="590.1" y1="574.2" x2="590.1" y2="531.0" class="door" />
 <path d="M 590.1 531.0 A 43.2 43.2 0 0 0 546.9 574.2" class="door" stroke-dasharray="3 2"/>
 <line x1="590.1" y1="521.3" x2="590.1" y2="478.1" class="door" />
@@ -342,10 +343,11 @@
 <text x="622.5" y="166.6" class="lblrm" text-anchor="middle" style="font-size:8px" >Šatna + sprchy</text>
 <text x="622.5" y="175.4" class="lblrm" text-anchor="middle" style="font-size:8px" >páni</text>
 <text x="622.5" y="183.4" class="lblar" text-anchor="middle" style="font-size:7.5px" >18,0 m²</text>
-<text x="546.9" y="214.2" class="lblrm" text-anchor="middle" style="font-size:8px" >WC bezbariérové</text>
-<text x="546.9" y="222.2" class="lblar" text-anchor="middle" style="font-size:7.5px" >7,3 m²</text>
-<text x="492.9" y="214.2" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 492.9 216.2)">Šatna dámy — vstup</text>
-<text x="492.9" y="225.7" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 492.9 216.2)">3,9 m²</text>
+<text x="546.9" y="214.2" class="lblrm" text-anchor="middle" style="font-size:6.5px" >WC bezbariérové</text>
+<text x="546.9" y="220.7" class="lblar" text-anchor="middle" style="font-size:7.5px" >7,3 m²</text>
+<text x="492.9" y="207.9" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 492.9 216.2)">Šatna dámy</text>
+<text x="492.9" y="220.5" class="lblrm" text-anchor="middle" style="font-size:11.5px" transform="rotate(-90 492.9 216.2)">vstup</text>
+<text x="492.9" y="232.0" class="lblar" text-anchor="middle" style="font-size:9.5px" transform="rotate(-90 492.9 216.2)">3,9 m²</text>
 <text x="528.0" y="126.9" class="lblrm" text-anchor="middle" style="font-size:11.5px" >Šatna + sprchy</text>
 <text x="528.0" y="139.5" class="lblrm" text-anchor="middle" style="font-size:11.5px" >dámy</text>
 <text x="528.0" y="151.0" class="lblar" text-anchor="middle" style="font-size:9.5px" >12,8 m²</text>

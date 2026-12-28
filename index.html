@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>1P — 3D koncept firemní budovy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 7l7-4 7 4v8H1z' fill='%232b2f36'/%3E%3Cpath d='M3 9h5v4H3z' fill='%23bfe32e'/%3E%3C/svg%3E">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -99,6 +100,22 @@
     </div>
   </fieldset>
 
+  <fieldset><legend>Světlo</legend>
+    <div class="row">
+      <button id="mood-zlata" class="on">Podvečer</button>
+      <button id="mood-den">Den</button>
+      <button id="mood-vecer">Večer</button>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Grafika</legend>
+    <div class="row">
+      <button id="gfx-auto" class="on">Auto</button>
+      <button id="gfx-nizka">Nízká</button>
+      <button id="gfx-vysoka">Vysoká</button>
+    </div>
+  </fieldset>
+
   <fieldset><legend>Podlaží</legend>
     <div class="row">
       <button id="lvl-all" class="on">Vše</button>
@@ -108,7 +125,7 @@
   </fieldset>
 
   <fieldset><legend>Vrstvy</legend>
-    <label class="chk"><input type="checkbox" id="ly-blocks" checked> Funkční bloky</label>
+    <label class="chk"><input type="checkbox" id="ly-blocks"> Funkční bloky</label>
     <label class="chk"><input type="checkbox" id="ly-labels" checked> Popisky a plochy</label>
     <label class="chk"><input type="checkbox" id="ly-structure" checked> Nosná konstrukce</label>
     <label class="chk"><input type="checkbox" id="ly-furniture" checked> Vybavení</label>

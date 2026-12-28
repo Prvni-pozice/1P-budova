@@ -70,18 +70,32 @@ function auditSpec(SPEC) {
     }
   }
 
+  // Obvodová zeď ubírá z krajních bloků: regál srovnaný na hranu bloku stojí
+  // ve skutečnosti ve zdi. Vesnička má obálku po buňkách, té se to netýká.
+  if (SPEC.kind !== 'village') {
+    for (const it of items) {
+      if (it.link || WALLMOUNT.has(it.kind) || CEIL.has(it.kind) || FLAT.has(it.kind)) continue
+      if (['door', 'double', 'glazed', 'service', 'escape', 'sectional'].includes(it.kind)) continue
+      const d = dims(it)
+      if (it.x + d.hx < 0 || it.x - d.hx > SPEC.stage1 || it.z + d.hz < 0 || it.z - d.hz > SPEC.depth) continue
+      const into = Math.max(SPEC.wall - (it.x - d.hx), (it.x + d.hx) - (SPEC.stage1 - SPEC.wall),
+        SPEC.wall - (it.z - d.hz), (it.z + d.hz) - (SPEC.depth - SPEC.wall))
+      if (into > 0.10) add('STĚNA', `${it.kind}@${it.block}(${it.x.toFixed(2)},${it.z.toFixed(2)}) vězí ${into.toFixed(2)} m v obvodové zdi`)
+    }
+  }
+
   // ------------------------------- 3) nic nesmí stát ve vnějších otvorech
   // Vstupy jsou v úrovni podlahy PODLAŽÍ — ve variantě B jsou dveře bytů
   // i v patře (z pavlače), takže se prochází obě úrovně.
   for (const lvl of [0, 1]) {
     const base = levelBase(SPEC, lvl)
-    const south = openingsFor(SPEC, 'south').filter((h) => Math.abs(h.v0 - base) < 1e-6)
+    const [south, north] = ['south', 'north'].map((w) => openingsFor(SPEC, w).filter((h) => Math.abs(h.v0 - base) < 1e-6))
     for (const it of items) {
       if (it.link || ['door', 'double', 'glazed', 'service', 'escape', 'entrymat', 'sidelight'].includes(it.kind)) continue
       if (Math.abs(it.y - base) > 1.2) continue
       const d = dims(it)
-      for (const h of south) {
-        if (it.z - d.hz < 0.6 && it.x + d.hx > h.x0 - 0.2 && it.x - d.hx < h.x1 + 0.2 && it.y < base + 1) {
+      for (const h of [...south, ...north]) {
+        if ((north.includes(h) ? it.z + d.hz > SPEC.depth - 0.6 : it.z - d.hz < 0.6) && it.x + d.hx > h.x0 - 0.2 && it.x - d.hx < h.x1 + 0.2 && it.y < base + 1) {
           add('VSTUP', `${it.kind}@${it.block}(${it.x.toFixed(1)},${it.z.toFixed(1)}) stojí ve vnějším vstupu x ${h.x0}–${h.x1}`)
         }
       }
@@ -103,7 +117,37 @@ function auditSpec(SPEC) {
     }
   }
 
-  // ------------------------------------------------------- 5) rozvody v cestě
+  // vybavení patra nesmí stát v díře nad schodištěm
+  for (const st of stairs) {
+    const o = stairOpening(st, FURN)
+    for (const it of items) {
+      if (it.link || it.kind === 'railing' || CEIL.has(it.kind) || WALLMOUNT.has(it.kind)) continue
+      if (Math.abs(it.y - levelBase(SPEC, 1)) > 0.5) continue
+      const d = dims(it)
+      if (it.x + d.hx > o.x0 + 0.05 && it.x - d.hx < o.x1 - 0.05 && it.z + d.hz > o.z0 + 0.05 && it.z - d.hz < o.z1 - 0.05) {
+        add('PROSTUP', `${it.kind}@${it.block}(${it.x.toFixed(1)},${it.z.toFixed(1)}) stojí v otvoru nad schodištěm ${st.block}`)
+      }
+    }
+  }
+
+  // ------------------------------------- 5) sloup rámu ve dveřích nebo vratech
+  if (SPEC.kind !== 'village') {
+    const n = Math.round(SPEC.stage1 / SPEC.grid)
+    for (const side of ['south', 'north']) {
+      const doors = openingsFor(SPEC, side).filter((h) =>
+        [0, 1].some((l) => Math.abs(h.v0 - levelBase(SPEC, l)) < 1e-6))
+      for (let i = 0; i <= n; i++) {
+        const x = Math.min(Math.max(i * SPEC.grid, 0.2), SPEC.stage1 - 0.2)
+        for (const h of doors) {
+          if (x + 0.11 > h.x0 + 0.01 && x - 0.11 < h.x1 - 0.01) {
+            add('SLOUP', `sloup rámu x ${x} stojí v otvoru ${side} x ${h.x0.toFixed(2)}–${h.x1.toFixed(2)}`)
+          }
+        }
+      }
+    }
+  }
+
+  // ------------------------------------------------------- 6) rozvody v cestě
   // vesnička (varianta D) MEP model nemá — kontroly 1–4 platí i pro ni
   const mep = SPEC.kind === 'village' ? { routes: [] } : computeMEP(SPEC)
   for (const r of mep.routes.filter((x) => x.kind === 'terminal' || x.kind === 'branch')) {

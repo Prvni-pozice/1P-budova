@@ -82,6 +82,7 @@ export const FURN = {
   oildrum:    { w: 0.62, d: 0.62, h: 0.90, color: 0x4a5a3a, shape: 'cyl',     label: 'Sud na olej' },
   airreel:    { w: 0.45, d: 0.30, h: 0.45, color: 0x6a7078, shape: 'box',     label: 'Naviják na vzduch' },
   tyreloft:   { w: 3.20, d: 1.60, h: 0.55, color: 0x3f4a52, shape: 'rack',    label: 'Závěsný sklad pneu' },
+  pallet:     { w: 0.80, d: 1.20, h: 1.25, color: 0xb9895a, shape: 'pallet',  label: 'Připravená paleta' },
   palrack:    { w: 2.70, d: 1.10, h: 2.40, color: 0x9c7b4f, shape: 'rack',    label: 'Paletový regál' },
 
   ahu:        { w: 3.00, d: 1.60, h: 2.00, color: 0x7fd4ff, shape: 'box',     label: 'VZT jednotka' },
@@ -329,7 +330,7 @@ const LAYOUTS = {
     // jediná uzavřená část komunitní zóny; dveře jsou u východní stěny
     const sOff = sanitaryFor(P.office.staffTarget)
     row('wc', 0.75, 2.55, sOff.wcW + sOff.wcM, 1.0, { rot: 180 })
-    put('urinal', 0.35, 1.5, { rot: 270 })
+    put('urinal', 0.35, 1.4, { rot: 270 })
     row('basin', 2.7, 1.7, sOff.basins, 0.7, { along: 'v', rot: 90 })
     return items
   },
@@ -423,7 +424,7 @@ const LAYOUTS = {
     row('locker', 0.25, 2.55, 4, 0.32, { along: 'v', rot: 90 })
     row('urinal', 2.8, 1.5, 2, 0.55, { along: 'v', rot: 90 })
     for (let i = 0; i < s.wcM; i++) put('wc', 2.25, 3.0 + i * 0.95, { rot: 270 })
-    row('basin', 0.3, 4.2, Math.floor(s.basins / 2), 0.55, { along: 'v', rot: 90 })
+    row('basin', 0.3, 4.0, Math.floor(s.basins / 2), 0.55, { along: 'v', rot: 90 })
     row('shower', 0.75, 5.55, 2, 1.0)
     return items
   },
@@ -512,7 +513,7 @@ const LAYOUTS = {
   play: (S, b) => {
     const { items, put } = maker(S, b)
     put('softplay', 2.0, 1.5)
-    put('softplay', 4.8, 1.5)
+    put('softplay', 4.35, 1.5)               // u 5,5 začíná otvor nad schodištěm
     put('net', 3.5, 0.2)
     return items
   },
@@ -591,7 +592,7 @@ const LAYOUTS = {
     const { items, put, row } = maker(S, b)
     // sklad v přízemí — paletové regály obsluhované vozíkem přímo z dílny
     row('palrack', 1.75, 4.4, 2, 2.9)
-    put('palrack', 0.55, 2.4, { rot: 90 })
+    put('palrack', 0.55, 2.28, { rot: 90 })
     put('partshelf', 4.9, 0.55)
     put('stairs', 6.3, 2.3, { note: 'do technické místnosti v patře' })
     return items
@@ -600,12 +601,12 @@ const LAYOUTS = {
   // ----------------------------------------------------------- strojovna
   plant: (S, b) => {
     const { items, put, row } = maker(S, b)
-    // VZT jednotky u severní stěny vedle sebe, hydraulika TČ a nádrže
-    // uprostřed, rozvaděče u jižní stěny, baterie u východní. Před vším
-    // zůstává manipulační prostor — servis se dělá zepředu.
-    row('ahu', 2.1, 3.9, 2, 3.1)
-    put('hpmodule', 1.5, 1.6)
-    row('tank', 3.2, 1.6, 2, 1.0)
+    // VZT jednotky vedle sebe na východní straně, rozvaděče u jižní stěny,
+    // hydraulika TČ, nádrže a baterie na západní. Severozápadní roh patří
+    // otvoru nad schodištěm (u > 5,4, v > 2,5) a pruh u 3,7–5,4 cestě od něj.
+    row('ahu', 1.1, 3.2, 2, 1.75, { rot: 90 })
+    put('hpmodule', 4.95, 1.85)
+    row('tank', 4.85, 0.7, 2, 0.85)
     row('board', 1.6, 0.35, 3, 1.1)
     put('battery', 6.5, 1.5, { rot: 90 })
     // Sání a výfuk VZT: severní stěna je slepá (soused) a jižní hrana bloku
@@ -655,7 +656,7 @@ const LAYOUTS = {
   'core-1f-b': (S, b) => {
     const { items, put } = maker(S, b)
     put('hydrant', 0.15, 2.2, { rot: 90, dy: 0.6, note: 'hydrant patra' })
-    put('extinguisher', 0.16, 3.4)
+    put('extinguisher', 0.16, 2.8)
     return items
   },
   'corridor-b': (S, b) => {
@@ -1155,7 +1156,7 @@ const LAYOUTS = {
     put('pod', 1.0, 1.0)
     put('pod', 1.0, 2.2)
     put('sofa', 3.6, 0.6)
-    put('rtable', 3.6, 1.7)
+    put('rtable', 3.6, 1.6)
     row('cabinet', 1.4, 3.2, 4, 0.9)
     return items
   },
@@ -1199,12 +1200,153 @@ const LAYOUTS = {
     put('workbench', 1.2, 9.0, { rot: 90 })
     row('partshelf', 0.9, 11.4, 2, 1.5, { along: 'v' })
     // úniková cesta ze skladu — dveře s panikovým kováním na schodiště do dvora
-    put('escape', 3.15, 0.14, { note: 'únik do dvora, venku schodiště přes 1,20 m' })
-    put('exitsign', 3.15, 0.5, { dy: 2.35 })
+    put('escape', 2.65, 0.14, { note: 'únik do dvora, venku schodiště přes 1,20 m' })
+    put('exitsign', 2.65, 0.5, { dy: 2.35 })
     // vzduchové clony nad vraty a destratifikace pod střechou
     for (const u of DOCKS_U) put('aircurtain', u, 0.5, { dy: 3.35 })
     row('destrat', 6, 7.0, 3, 7, { dy: 5.2 })
     put('hydrant', 0.2, 9.5, { rot: 90, dy: 0.6 })
+    return items
+  },
+
+  // ==================================================================
+  // VARIANTA F — celá budova 18 × 56 m s čelním dokem. Bloky, které sedí
+  // rozměrem s verzemi B a C, používají jejich dispozice; tady je jen to nové.
+  // ==================================================================
+
+  // Kancelář 3,2 × 8,8 u prosklené fasády: tři dvojice stolů. Západní pruh
+  // u ≥ 1,8 zůstává volný jako průchod od recepce ke kuchyňce.
+  'hala-office': (S, b) => {
+    const { items, desks } = maker(S, b)
+    for (const v of [2.0, 4.62, 7.24]) desks(1.0, v, 1)
+    return items
+  },
+  // Kuchyňka 3,8 × 2,8 za jádrem — linka na stěně k doku, stůl k oknu.
+  'hala-kuchyn': (S, b) => {
+    const { items, put, seat } = maker(S, b)
+    put('kitchen', 1.7, 2.45)
+    put('fridge', 3.4, 2.4)
+    put('table', 1.0, 1.1)
+    for (const du of [-0.4, 0.4]) {
+      seat(1.0 + du, 0.4, 1.0 + du, 1.1)
+      seat(1.0 + du, 1.8, 1.0 + du, 1.1)
+    }
+    return items
+  },
+  'hala-chodba': () => [],
+  // Šatna 5,5 × 3,4: pro kanceláře i skladníky, proto sprcha a skříňky.
+  'hala-wc': (S, b) => {
+    const { items, put, row } = maker(S, b)
+    row('wc', 0.55, 2.6, 2, 0.95, { rot: 180 })
+    put('shower', 2.5, 2.9, { rot: 180 })
+    put('wcBF', 4.35, 2.15, { rot: 180, note: 'jediná bezbariérová kabina v domě' })
+    row('basin', 2.1, 0.28, 2, 0.75)
+    row('locker', 3.7, 0.3, 5, 0.32)
+    return items
+  },
+  // Strojovna uprostřed dispozice nemá fasádu — VZT dýchá přes střechu.
+  'hala-plant': (S, b) => {
+    const { items, put, row } = maker(S, b)
+    put('ahu', 2.9, 2.55, { note: 'sání a výfuk hlavicemi přes střechu' })
+    put('hpmodule', 0.45, 1.85, { rot: 90 })
+    put('tank', 0.55, 2.95)
+    row('board', 2.4, 0.22, 2, 1.1)
+    put('battery', 4.25, 1.1, { rot: 90 })
+    return items
+  },
+  // Expedice 4 × 3,4: průchod středem z chodby (u 2,0) rovnou k zásilkám (u 2,5).
+  'hala-expedice': (S, b) => {
+    const { items, put, seat } = maker(S, b)
+    put('desk', 1.0, 2.9)
+    seat(1.0, 2.15, 1.0, 2.9)
+    put('desk', 0.5, 1.0, { rot: 90 })
+    seat(1.25, 1.0, 0.5, 1.0)
+    put('partshelf', 3.7, 1.95, { rot: 90 })
+    put('rack19', 3.6, 0.5, { note: 'uzamykatelná serverová skříň' })
+    return items
+  },
+  'hala-office-1f': (S, b) => {
+    const { items, put, row, desks } = maker(S, b)
+    desks(1.3, 1.6, 2)
+    row('cabinet', 6.7, 0.6, 2, 0.9, { along: 'v', rot: 90 })
+    put('pod', 5.1, 0.7, { note: 'budka na hovory' })
+    put('printer3d', 6.6, 2.6, { note: 'sdílená tiskárna' })
+    return items
+  },
+  'hala-meeting': (S, b) => {
+    const { items, put, around } = maker(S, b)
+    put('mtable', 2.6, 1.4)
+    around(2.6, 1.4, [[-1.05, -0.95], [0, -0.95], [1.05, -0.95],
+      [-1.05, 0.95], [0, 0.95], [1.05, 0.95], [-1.85, 0], [1.85, 0]])
+    put('screen', 2.6, 2.7, { rot: 180, dy: 1.15 })
+    put('sideboard', 6.7, 2.2, { rot: 90 })
+    return items
+  },
+
+  // Byt 4,67 × 11,8 (2+kk). Hala, obývák a WC jsou z „nudle“ varianty C.
+  'hala-corr': (S, b) => {
+    const { items, put } = maker(S, b)
+    put('wardrobe', 1.48, 1.3, { rot: 90 })
+    put('smoke', 0.6, 0.35, { dy: blockHeight(S, b) - 0.3, note: 'hlásič na únikové cestě' })
+    return items
+  },
+  'hala-bath': (S, b) => {
+    const { items, put } = maker(S, b)
+    put('shower', 0.5, 0.75)
+    put('washer', 1.35, 1.17, { note: 'pračka v bytě' })
+    put('basin', 1.35, 0.28)
+    return items
+  },
+  // Ložnice sousedí s dokem: skříně stojí po celé té stěně jako předstěna.
+  'hala-bed': (S, b) => {
+    const { items, put, row } = maker(S, b)
+    put('bed', 1.05, 1.15, { rot: 90 })
+    row('wardrobe', 0.87, 2.45, 2, 1.65, { note: 'skříně u stěny k doku — akustická předstěna' })
+    put('skylight', 1.3, 1.05, { dy: 2.62, note: 'severní rovina střechy, mimo FVE' })
+    put('skylight', 3.3, 1.05, { dy: 2.62 })
+    return items
+  },
+
+  // Sklad 35 × 11,8. Uličky míří do os vrat (u 10,5 a 24,5), pruh v > 10,3
+  // zůstává volný: tudy se vozí zboží k chystání.
+  'hala-sklad': (S, b) => {
+    const { items, put, row } = maker(S, b)
+    for (const u of [5.0, 6.1, 13.9, 15.0, 19.4, 20.5, 28.9, 30.0, 34.35]) {
+      row('palrack', u, 6.1, 2, 2.8, { along: 'v', rot: 90 })
+    }
+    for (const u of [1.9, 33.3]) {
+      put('escape', u, 0.14, { note: 'únik na jih, v úrovni terénu' })
+      put('exitsign', u, 0.5, { dy: 2.35 })
+    }
+    row('destrat', 7, 6.0, 4, 7, { dy: 5.2 })
+    put('hydrant', 0.2, 4.6, { rot: 90, dy: 0.6 })
+    return items
+  },
+  // Chystání zásilek 28 × 6,2 (u = x, výřez doku je u 0–2,5, v 2,0–5,6).
+  // U jižní stěny čeká 33 palet = celý jeden návěs, podél severní vede ulička
+  // 3 m rovnou k doku. První 2,2 m za hranou zůstává volných: vozík tam
+  // vyjíždí z návěsu a otáčí se s paletou. Za paletami se balí.
+  'hala-chystani': (S, b) => {
+    const { items, put, row } = maker(S, b)
+    row('pallet', 5.15, 0.72, 17, 0.85)
+    row('pallet', 5.15, 1.97, 16, 0.85)
+    row('workbench', 21.9, 0.6, 2, 2.4, { note: 'balení zásilek' })
+    put('partshelf', 26.4, 0.45, { note: 'obaly a štítky' })
+    put('escape', 0.14, 0.9, { rot: 90, note: 'únik na východ, vstup řidiče' })
+    put('exitsign', 0.5, 0.9, { rot: 90, dy: 2.35 })
+    row('destrat', 8, 3.8, 2, 12, { dy: 5.2 })
+    return items
+  },
+  // Severní pruh skladu 28 × 6,2: vrata ze dvora v osách u 3,5 a 17,5, regály
+  // u stěny mezi nimi a před nimi ulička k chystání.
+  'hala-sever': (S, b) => {
+    const { items, put, row } = maker(S, b)
+    row('palrack', 7.7, 5.1, 3, 2.8)
+    row('palrack', 21.5, 5.1, 2, 2.8)
+    for (const u of [3.5, 17.5]) put('aircurtain', u, 5.7, { dy: 4.22 })
+    put('escape', 0.8, 6.06, { rot: 180, note: 'vstup personálu ze dvora' })
+    put('exitsign', 0.8, 5.7, { rot: 180, dy: 2.35 })
+    row('destrat', 7, 3.0, 2, 14, { dy: 5.2 })
     return items
   },
 }
@@ -1292,7 +1434,11 @@ function derivedFor(S, b) {
       d.x > b.x0 - 0.5 && d.x < b.x1 + 0.5 && d.z > b.z0 - 0.5 && d.z < b.z1 + 0.5)
     const nearDoor = (x, z) => doorsNear.some((d) => Math.hypot(d.x - x, d.z - z) < 1.0)
     const roomItems = [...fitoutFor(S, b), ...out]
-    const free = (x, z) => !nearDoor(x, z) && !roomItems.some((it) => {
+    // v patře nesmí stát v prostupu nad schodištěm
+    const wells = b.level !== 1 ? [] : S.blocks.filter((o) => o.level !== 1)
+      .flatMap((o) => fitoutFor(S, o)).filter((it) => it.kind === 'stairs').map((it) => stairOpening(it, FURN))
+    const inWell = (x, z) => wells.some((o) => x > o.x0 - 0.2 && x < o.x1 + 0.2 && z > o.z0 - 0.2 && z < o.z1 + 0.2)
+    const free = (x, z) => !nearDoor(x, z) && !inWell(x, z) && !roomItems.some((it) => {
       const f = FURN[it.kind]
       if (!f || it.y > base + 0.5) return false
       const turned = it.rot === 90 || it.rot === 270
@@ -1382,6 +1528,25 @@ export function sharedEdge(a, b) {
   return null
 }
 
+/**
+ * Prostup ve stropě nad schodištěm. Bez něj schodiště končí u stropu — což
+ * v modelu chvíli bylo. Otvor kryje horní část ramene, kde je podchodná
+ * výška pod 2,1 m, a končí s posledním stupněm.
+ */
+export function stairOpening(it, FURN) {
+  const f = FURN.stairs
+  const run = f.d
+  const half = 0.7                       // 1,4 m široký otvor
+  const from = 0.05 * run                // od místa, kde už podchodná výška nestačí
+  const to = run / 2                     // o kus dál a nahoře se propadá
+  switch (it.rot ?? 0) {
+    case 90:  return { x0: it.x - to, x1: it.x - from, z0: it.z - half, z1: it.z + half }
+    case 270: return { x0: it.x + from, x1: it.x + to, z0: it.z - half, z1: it.z + half }
+    case 180: return { x0: it.x - half, x1: it.x + half, z0: it.z - to, z1: it.z - from }
+    default:  return { x0: it.x - half, x1: it.x + half, z0: it.z + from, z1: it.z + to }
+  }
+}
+
 /** Vnitřní dveře ze seznamu propojení ve spec. */
 export function doorsFor(S) {
   const out = []
@@ -1407,9 +1572,30 @@ export function doorsFor(S) {
 }
 
 /** Vybavení celé budovy + soupis počtů. */
+/**
+ * Bloky sahají až na osu líce haly, ale zeď z nich ubírá 25 cm. Dispozice měří
+ * od hrany bloku, takže regál nebo linka „u stěny“ vězely ve zdi — tady se
+ * odsunou na její vnitřní líc. Dveří a závěsných věcí se to netýká.
+ */
+const IN_WALL = new Set(['door', 'double', 'glazed', 'service', 'escape', 'sectional', 'mat', 'entrymat',
+  'floordrain', 'pram', 'diffuser', 'light', 'smoke', 'skylight', 'picture', 'mirror', 'screen', 'emlight',
+  'exitsign', 'co2', 'firstaid', 'airreel', 'hydrant', 'subboard', 'board', 'aircurtain', 'babychange',
+  'sidelight', 'acpanel', 'louvre'])
+function offWall(S, it) {
+  const f = FURN[it.kind]
+  if (!f || it.link || IN_WALL.has(it.kind)) return
+  const turned = it.rot === 90 || it.rot === 270
+  const hx = (turned ? f.d : f.w) / 2
+  const hz = (turned ? f.w : f.d) / 2
+  if (it.x + hx < 0 || it.x - hx > S.stage1 || it.z + hz < 0 || it.z - hz > S.depth) return   // venku
+  it.x = Math.min(Math.max(it.x, S.wall + hx), S.stage1 - S.wall - hx)
+  it.z = Math.min(Math.max(it.z, S.wall + hz), S.depth - S.wall - hz)
+}
+
 export function fitoutAll(S) {
   const items = []
   for (const b of S.blocks) items.push(...fitoutFor(S, b), ...derivedFor(S, b))
+  if (S.kind !== 'village') for (const it of items) offWall(S, it)
   items.push(...doorsFor(S))
   const counts = {}
   for (const it of items) counts[it.kind] = (counts[it.kind] || 0) + 1

@@ -1,11 +1,13 @@
 // building.js — veškerá geometrie se generuje ze SPEC. Nic není napevno.
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { TYPES, area, levelBase, roofY, ridgeY, blockHeight } from './spec.js'
-import { FURN, fitoutAll } from './fitout.js'
-import { sharedMat, floorMat } from './textures.js'
-import { buildYard, buildGround } from './yard.js'
+import { stairOpening, FURN, fitoutAll } from './fitout.js'
+import { sharedMat, worldUV } from './textures.js'
+import { buildYard, buildGround, buildBay } from './yard.js'
 
 const deg = (d) => (d * Math.PI) / 180
+const GLASS = 0.42                     // krytí zasklení, když je obálka celá
 
 // ---------------------------------------------------------------- pomocníci
 
@@ -28,6 +30,19 @@ export function wallGeom(profile, holes, t) {
   g.translate(0, 0, -t / 2)
   return g
 }
+
+/**
+ * Otvor podlahy bloku b (o = světové x0…z1) v souřadnicích wallGeom. Deska se
+ * kreslí svisle a pak se sklopí, takže osa v běží od SEVERNÍ hrany k jihu —
+ * bez překlopení se prostupy nad schodišti kreslily zrcadlově a schody vedly
+ * do plného stropu.
+ */
+export const floorHole = (o, b, inset = 0) => ({
+  u0: Math.max(o.x0, b.x0 + inset) - b.x0 - inset,
+  u1: Math.min(o.x1, b.x1 - inset) - b.x0 - inset,
+  v0: b.z1 - inset - Math.min(o.z1, b.z1 - inset),
+  v1: b.z1 - inset - Math.max(o.z0, b.z0 + inset),
+})
 
 /** Umístí stěnu z bodu A ve směru dir; lokální +Z vyjde jako vnější normála. */
 export function placeWall(mesh, ax, az, dx, dz) {
@@ -66,31 +81,48 @@ function tube(points, radius, color) {
   return g
 }
 
+/** Vlastní kopie sdíleného materiálu — cutaway mění průhlednost po stěnách. */
+const ownMat = (m) => {
+  const c = m.clone()
+  c.userData.shared = false
+  return c
+}
+
+/** Svítidla mají jeden společný materiál; jas mu nastavuje denní doba. */
+export const lampMat = new THREE.MeshStandardMaterial({ color: 0xfff6e6, emissive: 0xffe3b8, emissiveIntensity: 1.5 })
+lampMat.userData = { shared: true, keep: true }
+
 export function labelSprite(title, sub) {
-  // dvojnásobné rozlišení plátna, ať je text při větším měřítku ostrý
+  // Rámeček se přizpůsobí textu. Pevná šířka delší popisky ořezávala
+  // („nipulační plocha −1“) a krátké zbytečně nafukovala.
   const c = document.createElement('canvas')
-  c.width = 1024; c.height = 320
   const g = c.getContext('2d')
-  g.fillStyle = 'rgba(18,16,24,0.82)'
-  g.roundRect(12, 12, 1000, 296, 36); g.fill()
-  g.strokeStyle = 'rgba(255,255,255,0.28)'; g.lineWidth = 4; g.stroke()
+  const F1 = '600 46px system-ui, sans-serif'
+  const F2 = '34px system-ui, sans-serif'
+  g.font = F1
+  const w1 = g.measureText(title).width
+  g.font = F2
+  const w = Math.ceil(Math.max(w1, g.measureText(sub).width)) + 56
+  c.width = w; c.height = 132
+  g.fillStyle = 'rgba(20,22,28,0.80)'
+  g.roundRect(3, 3, w - 6, 126, 22); g.fill()
+  g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 2; g.stroke()
   g.textAlign = 'center'
   g.fillStyle = '#fff'
-  g.font = 'bold 92px system-ui, sans-serif'
-  g.fillText(title, 512, 136)
+  g.font = F1
+  g.fillText(title, w / 2, 58)
   g.fillStyle = '#ffd7a8'
-  g.font = '76px system-ui, sans-serif'
-  g.fillText(sub, 512, 244)
+  g.font = F2
+  g.fillText(sub, w / 2, 104)
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
-  // depthTest zapnutý schválně: popisky se objeví teprve až se obálka otevře,
-  // jinak by při pohledu zvenku prosvítaly skrz střechu.
+  // Co je zrovna vidět (zavřená střecha, překryv, stěny), řídí declutter() v main.js.
   // sizeAttenuation vypnuté: popisek má pořád stejnou velikost na obrazovce,
   // jinak zblízka přeroste celý model.
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({
     map: tex, transparent: true, depthWrite: false, sizeAttenuation: false,
   }))
-  sp.scale.set(0.23, 0.072, 1)
+  sp.scale.set((0.058 * w) / 132, 0.058, 1)
   return sp
 }
 
@@ -102,7 +134,10 @@ export function labelSprite(title, sub) {
 export function openingsFor(S, side) {
   if ((S.blindWalls ?? []).includes(side)) return []
   // z = 0 je JIH (vstupy), z = depth je SEVER (soused)
-  const touches = (b) => (side === 'north' ? b.z1 >= S.depth - 0.01 : b.z0 <= 0.01)
+  // Východ se z bloků neodvozuje (průčelí je prosklené celé) — má jen otvory
+  // zapsané ve spec.openings; x0/x1 u nich znamená souřadnici z.
+  const touches = (b) => side !== 'east'
+    && (side === 'north' ? b.z1 >= S.depth - 0.01 : b.z0 <= 0.01)
   const out = []
 
   for (const b of S.blocks) {
@@ -163,7 +198,7 @@ export function openingsFor(S, side) {
   // Otvory, které se z typu provozu odvodit nedají — dokovací vrata skladu,
   // úniková dveře, žaluzie. Sklad okna nemá, ale vrata ano (varianta E).
   for (const o of S.openings ?? []) {
-    if (o.side === side) out.push({ x0: o.x0, x1: o.x1, v0: o.v0, v1: o.v1 })
+    if (o.side === side) out.push({ x0: o.x0, x1: o.x1, v0: o.v0, v1: o.v1, ...(o.door && { door: o.door }) })
   }
 
   // otvor nesmí prorazit okap a dva otvory se nesmí překrýt (rozbilo by to triangulaci)
@@ -227,24 +262,7 @@ export function pvLayout(S, southHoles) {
   }
 }
 
-/**
- * Prostup ve stropě nad schodištěm. Bez něj schodiště končí u stropu — což
- * v modelu chvíli bylo. Otvor kryje horní část ramene, kde je podchodná
- * výška pod 2,1 m, plus 0,4 m výběhu.
- */
-export function stairOpening(it, FURN) {
-  const f = FURN.stairs
-  const run = f.d
-  const half = 0.7                       // 1,4 m široký otvor
-  const from = 0.05 * run                // od místa, kde už podchodná výška nestačí
-  const to = run / 2 + 0.4
-  switch (it.rot ?? 0) {
-    case 90:  return { x0: it.x - to, x1: it.x - from, z0: it.z - half, z1: it.z + half }
-    case 270: return { x0: it.x + from, x1: it.x + to, z0: it.z - half, z1: it.z + half }
-    case 180: return { x0: it.x - half, x1: it.x + half, z0: it.z - to, z1: it.z - from }
-    default:  return { x0: it.x - half, x1: it.x + half, z0: it.z + from, z1: it.z + to }
-  }
-}
+export { stairOpening }
 
 /** Volné hrany mezipatra — sem patří zábradlí, jinak se z něj dá spadnout. */
 export function openEdges(S, b) {
@@ -363,7 +381,7 @@ export function partitionsFor(S) {
         }
         for (const g of S.wallGaps ?? []) {
           if (!((g.a === a.id && g.b === b.id) || (g.a === b.id && g.b === a.id))) continue
-          gaps.push([g.from, g.to, top - base])
+          gaps.push([g.from, g.to, g.h ?? top - base])
         }
         // full–full dvojice se generuje jen jednou (v přízemí přes obě podlaží)
         if (a.level === 'full' && b.level === 'full' && lvl === 1) continue
@@ -481,6 +499,12 @@ export function furnitureMesh(item, FURN) {
       g.add(box(w, 0.08, 0.08, mat, 0, h, -d / 2 + 0.05))
       g.add(box(w, 0.08, 0.08, mat, 0, h, d / 2 - 0.05))
       break
+    case 'pallet':
+      for (const sz of [-1, 0, 1]) g.add(box(w, 0.1, 0.1, mat, 0, 0.05, sz * (d / 2 - 0.06)))
+      g.add(box(w, 0.04, d, mat, 0, 0.12, 0))
+      g.add(box(w - 0.06, h - 0.14, d - 0.06,
+        new THREE.MeshStandardMaterial({ color: 0xd9d2c4, roughness: 0.45 }), 0, (h + 0.14) / 2, 0))
+      break
     case 'rack': {
       const shelves = 3
       for (let i = 1; i <= shelves; i++) g.add(box(w, 0.05, d, mat, 0, (i * h) / shelves, 0))
@@ -578,7 +602,7 @@ export function furnitureMesh(item, FURN) {
       break
     }
     default:
-      g.add(box(w, h, d, mat, 0, h / 2, 0))
+      g.add(box(w, h, d, item.kind === 'light' ? lampMat : mat, 0, h / 2, 0))
   }
 
   g.position.set(item.x, item.y, item.z)
@@ -618,10 +642,10 @@ export function buildAll(spec, mep) {
   const northHoles = openingsFor(S, 'north')
   const southHoles = openingsFor(S, 'south')
 
-  const shellMat = sharedMat('panelDark', { side: THREE.DoubleSide, roughness: 0.85 })
+  const shellMat = sharedMat('panelDark', { side: THREE.DoubleSide })
 
   const addWall = (name, geom, ax, az, dx, dz, outward, mat = shellMat) => {
-    const m = new THREE.Mesh(geom, mat.clone())
+    const m = new THREE.Mesh(geom, ownMat(mat))
     placeWall(m, ax, az, dx, dz)
     m.castShadow = true
     m.receiveShadow = true
@@ -657,17 +681,30 @@ export function buildAll(spec, mep) {
   // trojúhelník v antracitovém panelu (šikmé zasklení je drahé a špinavé),
   // přiznaný mezipatrový pás, sloupky à 1,5 m (po 4,5 m zesílené) a dubové
   // slunolamy na jižní třetině proti nízkému rannímu slunci.
-  const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x9fd4e8, roughness: 0.08, metalness: 0, transmission: 0.72,
-    transparent: true, opacity: 0.5, side: THREE.DoubleSide,
+  // Bez `transmission`: ta si vynutí druhé vykreslení celé scény a za sklem
+  // stejně nic neláme. Zrcadlení oblohy dělá totéž zadarmo.
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: 0xa9c4cf, roughness: 0.04, metalness: 0.72, envMapIntensity: 1.5,
+    transparent: true, opacity: GLASS, side: THREE.DoubleSide, depthWrite: false,
   })
+  glassMat.userData.tag = 'glass'
+  // Varianta F má sklo jen před kancelářemi, severní pole je plný panel
+  // s vraty čelního doku (spec.eastGlass = [od, do] po ose z).
+  const [gz0, gz1] = S.eastGlass ?? [0, S.depth]
   const east = new THREE.Mesh(
-    wallGeom([[0, 0], [S.depth, 0], [S.depth, S.eaves], [0, S.eaves]], [], 0.06),
+    wallGeom([[0, 0], [gz1 - gz0, 0], [gz1 - gz0, S.eaves], [0, S.eaves]], [], 0.06),
     glassMat,
   )
-  placeWall(east, t / 2, 0, 0, 1)
+  placeWall(east, t / 2, gz0, 0, 1)
+  if (gz1 < S.depth - 0.01) {
+    addWall('východní průčelí (panel s vraty doku)',
+      wallGeom([[0, 0], [S.depth - gz1, 0], [S.depth - gz1, S.eaves], [0, S.eaves]],
+        openingsFor(S, 'east').filter((h) => h.x0 >= gz1)
+          .map((h) => ({ u0: h.x0 - gz1, u1: h.x1 - gz1, v0: h.v0, v1: h.v1 })), t),
+      t / 2, gz1, 0, 1, [-1, 0, 0])
+  }
   east.userData.outward = new THREE.Vector3(-1, 0, 0)
-  east.userData.baseOpacity = 0.5
+  east.userData.baseOpacity = GLASS
   east.name = 'východní průčelí (prosklené po okap)'
   groups.glass.add(east)
   walls.push(east)
@@ -686,7 +723,7 @@ export function buildAll(spec, mep) {
         new THREE.BoxGeometry(h.x1 - h.x0 - 0.06, h.v1 - h.v0 - 0.06, 0.05), glassMat.clone())
       pane.position.set((h.x0 + h.x1) / 2, (h.v0 + h.v1) / 2, zPane)
       pane.userData.outward = new THREE.Vector3(0, 0, side === 'south' ? -1 : 1)
-      pane.userData.baseOpacity = 0.5
+      pane.userData.baseOpacity = GLASS
       pane.name = `okno ${side}`
       groups.glass.add(pane)
       walls.push(pane)
@@ -710,6 +747,32 @@ export function buildAll(spec, mep) {
     }
   }
 
+  // Sekční vrata: zavřený list, který se zvedne, když k němu přijde postava
+  // (main.js). Bez něj vypadala vrata zvenku jako díra do haly.
+  const lifts = []
+  for (const [h, north] of [...southHoles.map((o) => [o, false]), ...northHoles.map((o) => [o, true])]) {
+    if (h.door !== 'sectional') continue
+    const w2 = h.x1 - h.x0
+    const leafM = new THREE.MeshStandardMaterial({ color: 0xa9b0b8, roughness: 0.45, metalness: 0.4 })
+    const parts = []
+    const n = 6
+    for (let i = 0; i < n; i++) {
+      parts.push(new THREE.BoxGeometry(w2 - 0.04, (h.v1 / n) - 0.025, 0.07).translate(0, ((i + 0.5) * h.v1) / n, 0))
+    }
+    const leaf = new THREE.Mesh(mergeGeometries(parts), leafM)
+    leaf.position.set((h.x0 + h.x1) / 2, 0, north ? S.depth - t * 0.7 : t * 0.7)
+    leaf.castShadow = true
+    leaf.receiveShadow = true
+    leaf.userData.outward = new THREE.Vector3(0, 0, north ? 1 : -1)
+    leaf.userData.baseOpacity = 1
+    leaf.userData.binary = true            // jednou se hýbe → nesmí se slít s fasádou
+    leaf.userData.lift = h.v1 - 0.35
+    leaf.name = 'sekční vrata'
+    groups.shell.add(leaf)
+    walls.push(leaf)
+    lifts.push(leaf)
+  }
+
   // štít v antracitu — patří k plášti, s cutaway mizí jako stěna
   const gableMat = new THREE.MeshStandardMaterial({ color: 0x33373d, roughness: 0.8, side: THREE.DoubleSide })
   addWall('východní štít (antracit)',
@@ -719,19 +782,19 @@ export function buildAll(spec, mep) {
   const mullMat = new THREE.MeshStandardMaterial({ color: 0x33373d, roughness: 0.55, metalness: 0.35 })
   mullMat.userData.shared = true
   // sloupky à 1,5 m, každý třetí zesílený
-  for (let z = 1.5; z < S.depth; z += 1.5) {
+  for (let z = gz0 + 1.5; z < gz1 + (gz1 < S.depth ? 0.01 : 0); z += 1.5) {
     const heavy = Math.abs(z % 4.5) < 0.01
     const m = new THREE.Mesh(new THREE.BoxGeometry(heavy ? 0.22 : 0.12, S.eaves, heavy ? 0.22 : 0.12), mullMat)
     m.position.set(t / 2, S.eaves / 2, z)
     groups.glass.add(m)
   }
   // mezipatrový pás — přiznaná deska patra
-  const band = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, S.depth), mullMat)
-  band.position.set(t / 2, S.clearGF + S.slab / 2 + 0.04, S.depth / 2)
+  const band = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, gz1 - gz0), mullMat)
+  band.position.set(t / 2, S.clearGF + S.slab / 2 + 0.04, (gz0 + gz1) / 2)
   groups.glass.add(band)
   // horní paždík pod okapem
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, S.depth), mullMat)
-  head.position.set(t / 2, S.eaves - 0.1, S.depth / 2)
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, gz1 - gz0), mullMat)
+  head.position.set(t / 2, S.eaves - 0.1, (gz0 + gz1) / 2)
   groups.glass.add(head)
 
   // dubové slunolamy à 0,75 m na jižní třetině (z 0–6; z=0 je jih)
@@ -750,18 +813,19 @@ export function buildAll(spec, mep) {
   const halfD = S.depth / 2
   const slopeCenter = (side) => roofSlope(S, side)
   const slope = roofSlope(S, -1).len
-  const roofMat = sharedMat('roofSheet', { side: THREE.DoubleSide, roughness: 0.65, metalness: 0.25 })
+  const roofMat = sharedMat('roofSheet', { side: THREE.DoubleSide })
   for (const side of [-1, 1]) {
     const c = slopeCenter(side)
-    const m = new THREE.Mesh(new THREE.BoxGeometry(S.stage1 + 0.8, 0.18, slope), roofMat.clone())
+    const m = new THREE.Mesh(new THREE.BoxGeometry(S.stage1 + 0.8, 0.18, slope), ownMat(roofMat))
     m.position.set(S.stage1 / 2, c.y, c.z)
     m.rotation.x = side * deg(S.pitch)
+    worldUV(m)
     m.castShadow = true
     m.receiveShadow = true
     m.userData.baseOpacity = 1
     groups.roof.add(m)
   }
-  const cap = new THREE.Mesh(new THREE.BoxGeometry(S.stage1 + 0.8, 0.16, 0.5), roofMat.clone())
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(S.stage1 + 0.8, 0.16, 0.5), ownMat(gableMat))
   cap.position.set(S.stage1 / 2, ridge + 0.09, halfD)   // hřebenáč přes styk rovin
   cap.castShadow = true
   cap.userData.baseOpacity = 1
@@ -808,18 +872,21 @@ export function buildAll(spec, mep) {
 
   // --- podlaha přízemí + nášlapné vrstvy podle provozu ---
   const slabMat = new THREE.MeshStandardMaterial({ color: 0xcfc7bb, roughness: 0.9 })
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(S.stage1, 0.2, S.depth), slabMat)
-  floor.position.set(S.stage1 / 2, -0.1, S.depth / 2)
-  floor.receiveShadow = true
-  groups.ground.add(floor)
+  // výřez čelního doku: záď návěsu v něm stojí pod úrovní podlahy
+  const pit = S.bay
+  for (const [x0, x1, z0, z1] of pit
+    ? [[0, S.stage1, 0, pit.z0], [pit.x1, S.stage1, pit.z0, pit.z1], [0, S.stage1, pit.z1, S.depth]]
+    : [[0, S.stage1, 0, S.depth]]) {
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.2, z1 - z0), slabMat)
+    floor.position.set((x0 + x1) / 2, -0.1, (z0 + z1) / 2)
+    floor.receiveShadow = true
+    groups.ground.add(floor)
+  }
 
   const FINISH = {
-    office: ['wood', 1.6], meeting: ['wood', 1.6], lobby: ['wood', 1.6],
-    wet: ['tile', 1.2], arena: ['rubber', 1.5], play: ['rubber', 1.5],
-    gym: ['rubber', 1.5], sim: ['rubber', 1.5],
-    workshop: ['concrete', 3.0], storage: ['concrete', 3.0], plant: ['concrete', 3.0],
-    circ: ['concrete', 3.0], reserve: ['concrete', 3.0],
-    flat: ['wood', 1.6],
+    office: 'wood', meeting: 'wood', lobby: 'wood', flat: 'wood',
+    wet: 'tile', arena: 'rubber', play: 'rubber', gym: 'rubber', sim: 'rubber',
+    workshop: 'concrete', storage: 'concrete', plant: 'concrete', circ: 'concrete', reserve: 'concrete',
   }
   const stairsForHoles = fit.items.filter((it) => it.kind === 'stairs')
   for (const b of S.blocks) {
@@ -832,36 +899,30 @@ export function buildAll(spec, mep) {
     const th = b.type === 'gym' ? 0.14 : 0.04
     // nášlapná vrstva v patře MUSÍ mít stejné prostupy jako stropní deska —
     // plný kvádr se položil přes schodišťový otvor a dal se přejít
-    const holes = lvl === 1
-      ? stairsForHoles.map((it) => stairOpening(it, FURN))
+    const holes = lvl === 1 || pit
+      ? (lvl === 1 ? stairsForHoles.map((it) => stairOpening(it, FURN)) : [pit])
           .filter((o) => o.x1 > b.x0 && o.x0 < b.x1 && o.z1 > b.z0 && o.z0 < b.z1)
-          .map((o) => ({
-            u0: Math.max(o.x0, b.x0 + 0.04) - b.x0 - 0.04,
-            u1: Math.min(o.x1, b.x1 - 0.04) - b.x0 - 0.04,
-            v0: Math.max(o.z0, b.z0 + 0.04) - b.z0 - 0.04,
-            v1: Math.min(o.z1, b.z1 - 0.04) - b.z0 - 0.04,
-          }))
+          .map((o) => floorHole(o, b, 0.04))
       : []
     let m
     if (holes.length) {
       const g2 = wallGeom([[0, 0], [w, 0], [w, d], [0, d]], holes, th)
       g2.rotateX(-Math.PI / 2)
-      m = new THREE.Mesh(g2, floorMat(fin[0], w, d, fin[1]))
+      m = new THREE.Mesh(g2, sharedMat(fin))
       m.position.set(b.x0 + 0.04, levelBase(S, lvl) + th / 2, b.z0 + 0.04 + d)
     } else {
-      m = new THREE.Mesh(new THREE.BoxGeometry(w, th, d), floorMat(fin[0], w, d, fin[1]))
+      m = new THREE.Mesh(new THREE.BoxGeometry(w, th, d), sharedMat(fin))
       m.position.set((b.x0 + b.x1) / 2, levelBase(S, lvl) + th / 2, (b.z0 + b.z1) / 2)
     }
     m.receiveShadow = true
     m.userData.block = b
-    groups.ground.add(m)
+    groups.ground.add(worldUV(m))
   }
 
   // --- vnitřní příčky s dveřními otvory; požární dělení je tlustší a tónované ---
   const partSegs = partitionsFor(S)
-  const partMat = sharedMat('plaster', { roughness: 0.92 })
-  const fireMat = new THREE.MeshStandardMaterial({ color: 0xd8b8b0, roughness: 0.9 })
-  fireMat.userData.shared = true
+  const partMat = sharedMat('plaster')
+  const fireMat = sharedMat('plaster', { tint: '#fbeee8' })
   for (const seg of partSegs) {
     const t2 = seg.fire ? 0.2 : 0.1
     const h = seg.top - seg.base
@@ -891,15 +952,16 @@ export function buildAll(spec, mep) {
       m.castShadow = true
       m.receiveShadow = true
       m.userData.level = seg.level
-      groups.partitions.add(m)
+      groups.partitions.add(worldUV(m))
     }
   }
 
   // --- vazníky přes rozpon na rastru (spodní pásnice 5,75 m — rozvody
   // v patře vedou POD ní, viz spineY v mep.js) ---
-  const trussMat = new THREE.MeshStandardMaterial({ color: 0x8a5a2a, roughness: 0.6, metalness: 0.4 })
+  const trussMat = new THREE.MeshStandardMaterial({ color: 0x9aa1a8, roughness: 0.5, metalness: 0.5 })
   trussMat.userData.shared = true
-  for (const tx of [S.grid, S.grid * 2, S.grid * 3]) {
+  for (let i = 1; i < bays; i++) {
+    const tx = i * S.grid
     const chord = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, S.depth - 0.4), trussMat)
     chord.position.set(tx, 5.86, S.depth / 2)
     groups.structure.add(chord)
@@ -910,11 +972,12 @@ export function buildAll(spec, mep) {
       tc.rotation.x = side * deg(S.pitch)
       groups.structure.add(tc)
     }
-    for (let i = 0; i < 7; i++) {                        // diagonály
-      const z = 1.8 + i * 2.4
+    const nd = Math.round((S.depth - 3.6) / 2.4)         // diagonály po celém rozponu
+    for (let k = 0; k <= nd; k++) {
+      const z = 1.8 + (k * (S.depth - 3.6)) / nd
       const dg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.9, 0.08), trussMat)
       dg.position.set(tx, 6.28, z)
-      dg.rotation.x = (i % 2 ? 1 : -1) * 0.7
+      dg.rotation.x = (k % 2 ? 1 : -1) * 0.7
       groups.structure.add(dg)
     }
   }
@@ -934,16 +997,23 @@ export function buildAll(spec, mep) {
   // --- sokl po obvodu (detail obálky: tepelný most a ostřik) ---
   const soklMat = new THREE.MeshStandardMaterial({ color: 0x4c5157, roughness: 0.9 })
   soklMat.userData.shared = true
-  for (const [wx, hz2, px, pz] of [
-    [S.stage1 + 0.3, 0.08, S.stage1 / 2, -0.04],
-    [S.stage1 + 0.3, 0.08, S.stage1 / 2, S.depth + 0.04],
-    [0.08, S.depth + 0.3, -0.04, S.depth / 2],
-    [0.08, S.depth + 0.3, S.stage1 + 0.04, S.depth / 2],
-  ]) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(wx, 0.45, hz2), soklMat)
-    m.position.set(px, 0.225, pz)
-    groups.site.add(m)
+  // pod dveřmi a vraty se přerušuje — průběžný sokl v nich dělal prah 45 cm
+  const plinth = (from, to, doors, place) => {
+    let cur = from
+    for (const [g0, g1] of [...doors.filter((h) => h.v0 === 0).map((h) => [h.x0, h.x1]).sort((p, q) => p[0] - q[0]), [to, to]]) {
+      if (g0 - cur > 0.02) {
+        const [w, d, x, z] = place(g0 - cur, (cur + g0) / 2)
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.45, d), soklMat)
+        m.position.set(x, 0.225, z)
+        groups.site.add(m)
+      }
+      cur = Math.max(cur, g1)
+    }
   }
+  plinth(-0.15, S.stage1 + 0.15, southHoles, (l, c) => [l, 0.08, c, -0.04])
+  plinth(-0.15, S.stage1 + 0.15, northHoles, (l, c) => [l, 0.08, c, S.depth + 0.04])
+  plinth(-0.15, S.depth + 0.15, openingsFor(S, 'east'), (l, c) => [0.08, l, -0.04, c])
+  plinth(-0.15, S.depth + 0.15, [], (l, c) => [0.08, l, S.stage1 + 0.04, c])
 
   // --- vestavěné stropy pod bloky v patře, s prostupy nad schodišti ---
   const stairItems = fit.items.filter((it) => it.kind === 'stairs')
@@ -951,10 +1021,7 @@ export function buildAll(spec, mep) {
     const holes = stairItems
       .map((it) => stairOpening(it, FURN))
       .filter((o) => o.x1 > b.x0 && o.x0 < b.x1 && o.z1 > b.z0 && o.z0 < b.z1)
-      .map((o) => ({
-        u0: Math.max(o.x0, b.x0) - b.x0, u1: Math.min(o.x1, b.x1) - b.x0,
-        v0: Math.max(o.z0, b.z0) - b.z0, v1: Math.min(o.z1, b.z1) - b.z0,
-      }))
+      .map((o) => floorHole(o, b))
     const g = wallGeom(
       [[0, 0], [b.x1 - b.x0, 0], [b.x1 - b.x0, b.z1 - b.z0], [0, b.z1 - b.z0]], holes, S.slab,
     )
@@ -1050,21 +1117,23 @@ export function buildAll(spec, mep) {
   const siteMat = (c, o = 1) => new THREE.MeshStandardMaterial({
     color: c, roughness: 0.9, transparent: o < 1, opacity: o, depthWrite: o > 0.9,
   })
-  const asphalt = siteMat(0x4a4a4a)
+  const asphalt = sharedMat('asphalt')
   // Řada stání z −6,5 m: tři běžná, dvě bezbariérová (3,5 m) nejblíž vstupu,
   // dvě běžná — a pak MEZERA: pruh x 21–28,5 zůstává volný jako vjezd
   // k vratům dílny. Zbylá stání jsou na ploše etapy 2 (do její stavby).
   // Varianta E si areál (pozemek, zapuštěný dvůr, doky, rampu) kreslí sama
   // v yard.js — venkovní část tam není kulisa, ale půlka zadání.
   const hasYard = !!S.site?.parcel
-  if (hasYard) buildYard(S, groups, siteMat)
+  const extraSolids = []
+  if (hasYard) buildYard(S, groups, siteMat, extraSolids)
+  if (S.bay) buildBay(S, groups, walls, extraSolids)
   const park = S.site ?? { parkRow: -6.5, bays: [] }
   if (!hasYard) for (const b of park.bays) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.bf ? 0.05 : 0.04, 5.0),
       b.bf ? siteMat(0x2f6fa8) : asphalt)
     m.position.set(b.x, b.bf ? 0.03 : 0.02, park.parkRow)
     m.receiveShadow = true
-    groups.site.add(m)
+    groups.site.add(b.bf ? m : worldUV(m))
   }
 
   // --- venkovní schodiště a pavlač k bytům v patře (varianta B) ---
@@ -1287,5 +1356,5 @@ export function buildAll(spec, mep) {
   groups.stage2.add(s2label)
   }
 
-  return { root, groups, walls, blockMeshes, mepByService, pv, fit }
+  return { root, groups, walls, blockMeshes, mepByService, pv, fit, extraSolids, lifts }
 }

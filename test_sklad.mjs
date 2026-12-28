@@ -218,7 +218,7 @@ for (const [name, c] of Object.entries({
   ok(dist !== null, `z podesty: ${name}`, dist !== null ? `${n1(dist)} m` : 'CESTA NEEXISTUJE')
 }
 // úniková vzdálenost ze západního konce skladu k nejbližšímu východu
-const escDist = findPath(wg0, { x: 33.5, z: 7.0 }, { x: 13.65, z: 0.6 })
+const escDist = findPath(wg0, { x: 33.5, z: 7.0 }, { x: 13.15, z: 0.6 })
 ok(escDist !== null && escDist < 40, 'ze západního konce skladu k únikovým dveřím',
   escDist === null ? 'CESTA NEEXISTUJE' : `${n1(escDist)} m`)
 

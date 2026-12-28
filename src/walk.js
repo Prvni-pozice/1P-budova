@@ -62,6 +62,15 @@ export function walkGrid(S, level, clearance = 0.3) {
     const j1 = Math.ceil((S.wall + clearance) / CELL)
     for (let j = 0; j <= j1; j++) for (let i = i0; i <= i1; i++) blocked[idx(i, j)] = 0
   }
+  for (const h of openingsFor(S, 'north').filter((o) => Math.abs(o.v0 - base) < 1e-6)) {
+    const j0 = Math.floor((S.depth - S.wall - clearance) / CELL)
+    for (let j = j0; j < nz; j++) {
+      for (let i = Math.floor((h.x0 + 0.05) / CELL); i <= Math.ceil((h.x1 - 0.05) / CELL); i++) blocked[idx(i, j)] = 0
+    }
+  }
+
+  // výřez čelního doku: za hranou podlahy je sráz nebo návěs
+  if (S.bay && level === 0) blockRect(S.bay.x0, S.bay.z0, S.bay.x1, S.bay.z1)
 
   // 3) příčky s otvory dveří a wallGaps. Dilatace o clearance jde jen
   // NAPŘÍČ příčkou — podél by zavřela dveřní otvory (0,9 m dveře by po

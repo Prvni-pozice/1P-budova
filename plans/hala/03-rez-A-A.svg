@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2300" height="607" viewBox="0 0 2300 607" font-family="Helvetica, Arial, sans-serif">
+<style>
+  .bg{fill:#ffffff}
+  .wall{fill:#2b2f36;stroke:none}
+  .walltemp{fill:#8f959d;stroke:#2b2f36;stroke-width:0.7;stroke-dasharray:4 3}
+  .glassw{fill:#bcd9e6;stroke:#2b2f36;stroke-width:0.7}
+  .part{fill:#5b616a;stroke:none}
+  .partfire{fill:#b4544a;stroke:none}
+  .room{stroke:none}
+  .void{fill:#eceff3;stroke:#9aa1ab;stroke-width:0.8;stroke-dasharray:5 4}
+  .furn{fill:#ffffff;fill-opacity:0.55;stroke:#6d747d;stroke-width:0.7}
+  .furnkey{fill:#ffffff;fill-opacity:0.75;stroke:#2b2f36;stroke-width:1.1}
+  .beyond{fill:#ffffff;fill-opacity:0.5;stroke:#a7adb6;stroke-width:0.7}
+  .slab{fill:#7d848d;stroke:#2b2f36;stroke-width:0.6}
+  .roof{fill:#4a505a;stroke:none}
+  .ground{stroke:#2b2f36;stroke-width:2.2;fill:none}
+  .grid{stroke:#c2c8d0;stroke-width:0.8;stroke-dasharray:9 4 2 4;fill:none}
+  .dim{stroke:#2b2f36;stroke-width:0.7;fill:none}
+  .lead{stroke:#8b929b;stroke-width:0.6;fill:none}
+  .door{stroke:#2b2f36;stroke-width:0.9;fill:none}
+  .frame{fill:none;stroke:#2b2f36;stroke-width:1.2}
+  .thin{fill:none;stroke:#2b2f36;stroke-width:0.8}
+  .hatch{fill:none;stroke:#2b2f36;stroke-width:0.7}
+  text{fill:#20242a}
+  .lbl{font-size:11px}
+  .lblsm{font-size:9px;fill:#5b616a}
+  .lblrm{font-size:11.5px;font-weight:700}
+  .lblar{font-size:9.5px;fill:#4a505a}
+  .ttl{font-size:19px;font-weight:700;letter-spacing:0.2px}
+  .sub{font-size:11px;fill:#5b616a}
+  .axis{font-size:10px;font-weight:700;fill:#2b2f36}
+  .dimt{font-size:9.5px;fill:#2b2f36}
+  .warn{font-size:9.5px;fill:#a3453c}
+  .onwall{font-size:9px;fill:#e6eaef}
+  .pvpanel{fill:#3d4a6b;stroke:#8ea0c4;stroke-width:0.7}
+  .portal{fill:none;stroke:#ffffff;stroke-width:1.8}
+  .portallime{fill:none;stroke:#bfe32e;stroke-width:1.6}
+</style>
+<rect class="bg" x="0" y="0" width="2300" height="607"/>
+<rect x="607.6" y="259.6" width="72.9" height="64.8" class="beyond" />
+<rect x="532.0" y="259.6" width="72.9" height="64.8" class="beyond" />
+<rect x="456.5" y="259.6" width="72.9" height="64.8" class="beyond" />
+<rect x="235.0" y="259.6" width="72.9" height="64.8" class="beyond" />
+<rect x="159.5" y="259.6" width="72.9" height="64.8" class="beyond" />
+<rect x="818.3" y="270.4" width="24.3" height="54.0" class="beyond" />
+<rect x="96.0" y="162.4" width="1512.0" height="162.0" class="beyond" fill-opacity="0.2"/>
+<rect x="96.0" y="324.4" width="1444.5" height="5.4" class="slab" />
+<polygon points="1994.1,324.4 1540.5,356.8 1540.5,324.4 1535.1,324.4 1535.1,362.2 1994.1,329.8" class="slab" />
+<line x1="56.0" y1="329.8" x2="1540.5" y2="329.8" class="ground" />
+<line x1="1994.1" y1="324.4" x2="2044.3" y2="324.4" class="ground" />
+<polygon points="1546.3,323.9 1912.6,297.7 1907.2,222.3 1540.9,248.5" class="furnkey" />
+<polygon points="1546.6,327.9 1912.8,301.8 1912.6,297.7 1546.3,323.9" class="wall" />
+<polygon points="1933.5,307.1 1995.5,302.6 1989.9,224.5 1927.9,229.0" class="furnkey" />
+<circle cx="1628.4" cy="337.0" r="13.5" fill="#4a505a" stroke="#2b2f36"/>
+<circle cx="1663.4" cy="334.5" r="13.5" fill="#4a505a" stroke="#2b2f36"/>
+<circle cx="1698.5" cy="332.0" r="13.5" fill="#4a505a" stroke="#2b2f36"/>
+<circle cx="1856.0" cy="320.7" r="13.5" fill="#4a505a" stroke="#2b2f36"/>
+<circle cx="1958.3" cy="313.4" r="13.5" fill="#4a505a" stroke="#2b2f36"/>
+<text x="1726.9" y="275.8" class="lbl" text-anchor="middle">souprava 16,65 m</text>
+<text x="1797.0" y="364.9" class="lblar" text-anchor="middle">rampa 7,1 %, od ulice k hraně skladu −1,20 m</text>
+<line x1="2009.0" y1="335.2" x2="2009.0" y2="189.4" class="dim" stroke-dasharray="7 4"/>
+<text x="2009.0" y="186.7" class="lblsm" text-anchor="middle">hranice pozemku</text>
+<rect x="1601.3" y="151.0" width="6.8" height="81.6" class="wall" />
+<rect x="96.0" y="151.0" width="6.8" height="173.4" class="wall" />
+<rect x="85.2" y="146.1" width="1533.6" height="4.9" class="roof" />
+<text x="1230.0" y="259.6" class="lblrm" text-anchor="middle" style="font-size:11.5px">Chystání zásilek</text>
+<text x="1230.0" y="271.6" class="lblar" text-anchor="middle" style="font-size:9.5px">přes celou výšku</text>
+<text x="474.0" y="259.6" class="lblrm" text-anchor="middle" style="font-size:11.5px">Sklad — severní pruh</text>
+<text x="474.0" y="271.6" class="lblar" text-anchor="middle" style="font-size:9.5px">přes celou výšku</text>
+<line x1="1608.0" y1="324.4" x2="2050.3" y2="324.4" class="lead" />
+<circle cx="2054.3" cy="324.4" r="2.4" fill="#2b2f36"/>
+<text x="2060.3" y="327.9" class="dimt" >± 0,000 — podlaha přízemí</text>
+<line x1="1608.0" y1="243.4" x2="2050.3" y2="243.4" class="lead" />
+<circle cx="2054.3" cy="243.4" r="2.4" fill="#2b2f36"/>
+<text x="2060.3" y="252.4" class="dimt" >+ 3,000 — podhled přízemí</text>
+<line x1="1608.0" y1="235.3" x2="2050.3" y2="235.3" class="lead" />
+<circle cx="2054.3" cy="235.3" r="2.4" fill="#2b2f36"/>
+<text x="2060.3" y="232.3" class="dimt" >+ 3,300 — podlaha patra</text>
+<line x1="1608.0" y1="162.4" x2="2050.3" y2="162.4" class="lead" />
+<circle cx="2054.3" cy="162.4" r="2.4" fill="#2b2f36"/>
+<text x="2060.3" y="165.9" class="dimt" >+ 6,000 — okap</text>
+<line x1="1608.0" y1="151.0" x2="2050.3" y2="151.0" class="lead" />
+<circle cx="2054.3" cy="151.0" r="2.4" fill="#2b2f36"/>
+<text x="2060.3" y="154.5" class="dimt" >+ 6,423 — podhled střechy v rovině řezu</text>
+<line x1="1608.0" y1="52.0" x2="1608.0" y2="362.2" class="grid" />
+<circle cx="1608.0" cy="42.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="1608.0" y="46.0" class="axis" text-anchor="middle">1</text>
+<line x1="1419.0" y1="52.0" x2="1419.0" y2="362.2" class="grid" />
+<circle cx="1419.0" cy="42.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="1419.0" y="46.0" class="axis" text-anchor="middle">2</text>
+<line x1="1230.0" y1="52.0" x2="1230.0" y2="362.2" class="grid" />
+<circle cx="1230.0" cy="42.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="1230.0" y="46.0" class="axis" text-anchor="middle">3</text>
+<line x1="1041.0" y1="52.0" x2="1041.0" y2="362.2" class="grid" />
+<circle cx="1041.0" cy="42.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="1041.0" y="46.0" class="axis" text-anchor="middle">4</text>
+<line x1="852.0" y1="52.0" x2="852.0" y2="362.2" class="grid" />
+<circle cx="852.0" cy="42.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="852.0" y="46.0" class="axis" text-anchor="middle">5</text>
+<line x1="663.0" y1="52.0" x2="663.0" y2="362.2" class="grid" />
+<circle cx="663.0" cy="42.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="663.0" y="46.0" class="axis" text-anchor="middle">6</text>
+<line x1="474.0" y1="52.0" x2="474.0" y2="362.2" class="grid" />
+<circle cx="474.0" cy="42.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="474.0" y="46.0" class="axis" text-anchor="middle">7</text>
+<line x1="285.0" y1="52.0" x2="285.0" y2="362.2" class="grid" />
+<circle cx="285.0" cy="42.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="285.0" y="46.0" class="axis" text-anchor="middle">8</text>
+<line x1="96.0" y1="52.0" x2="96.0" y2="362.2" class="grid" />
+<circle cx="96.0" cy="42.0" r="10.0" fill="#fff" stroke="#2b2f36" stroke-width="1"/>
+<text x="96.0" y="46.0" class="axis" text-anchor="middle">9</text>
+<line x1="1608.0" y1="408.2" x2="1419.0" y2="408.2" class="dim" />
+<line x1="1608.0" y1="404.2" x2="1608.0" y2="412.2" class="dim" />
+<line x1="1419.0" y1="404.2" x2="1419.0" y2="412.2" class="dim" />
+<text x="1513.5" y="403.2" class="dimt" text-anchor="middle">7,00</text>
+<line x1="1419.0" y1="408.2" x2="1230.0" y2="408.2" class="dim" />
+<line x1="1419.0" y1="404.2" x2="1419.0" y2="412.2" class="dim" />
+<line x1="1230.0" y1="404.2" x2="1230.0" y2="412.2" class="dim" />
+<text x="1324.5" y="403.2" class="dimt" text-anchor="middle">7,00</text>
+<line x1="1230.0" y1="408.2" x2="1041.0" y2="408.2" class="dim" />
+<line x1="1230.0" y1="404.2" x2="1230.0" y2="412.2" class="dim" />
+<line x1="1041.0" y1="404.2" x2="1041.0" y2="412.2" class="dim" />
+<text x="1135.5" y="403.2" class="dimt" text-anchor="middle">7,00</text>
+<line x1="1041.0" y1="408.2" x2="852.0" y2="408.2" class="dim" />
+<line x1="1041.0" y1="404.2" x2="1041.0" y2="412.2" class="dim" />
+<line x1="852.0" y1="404.2" x2="852.0" y2="412.2" class="dim" />
+<text x="946.5" y="403.2" class="dimt" text-anchor="middle">7,00</text>
+<line x1="852.0" y1="408.2" x2="663.0" y2="408.2" class="dim" />
+<line x1="852.0" y1="404.2" x2="852.0" y2="412.2" class="dim" />
+<line x1="663.0" y1="404.2" x2="663.0" y2="412.2" class="dim" />
+<text x="757.5" y="403.2" class="dimt" text-anchor="middle">7,00</text>
+<line x1="663.0" y1="408.2" x2="474.0" y2="408.2" class="dim" />
+<line x1="663.0" y1="404.2" x2="663.0" y2="412.2" class="dim" />
+<line x1="474.0" y1="404.2" x2="474.0" y2="412.2" class="dim" />
+<text x="568.5" y="403.2" class="dimt" text-anchor="middle">7,00</text>
+<line x1="474.0" y1="408.2" x2="285.0" y2="408.2" class="dim" />
+<line x1="474.0" y1="404.2" x2="474.0" y2="412.2" class="dim" />
+<line x1="285.0" y1="404.2" x2="285.0" y2="412.2" class="dim" />
+<text x="379.5" y="403.2" class="dimt" text-anchor="middle">7,00</text>
+<line x1="285.0" y1="408.2" x2="96.0" y2="408.2" class="dim" />
+<line x1="285.0" y1="404.2" x2="285.0" y2="412.2" class="dim" />
+<line x1="96.0" y1="404.2" x2="96.0" y2="412.2" class="dim" />
+<text x="190.5" y="403.2" class="dimt" text-anchor="middle">7,00</text>
+<line x1="1608.0" y1="434.2" x2="96.0" y2="434.2" class="dim" />
+<line x1="1608.0" y1="430.2" x2="1608.0" y2="438.2" class="dim" />
+<line x1="96.0" y1="430.2" x2="96.0" y2="438.2" class="dim" />
+<text x="852.0" y="429.2" class="dimt" text-anchor="middle">56,00</text>
+<text x="92.0" y="70.0" class="lblsm" >ZÁPAD</text>
+<text x="1612.0" y="70.0" class="lblsm" text-anchor="end">VÝCHOD</text>
+<rect x="96.0" y="470.2" width="16.0" height="9.0" class="slab" />
+<text x="117.0" y="478.2" class="lblsm" >řezaná konstrukce (deska)</text>
+<rect x="262.0" y="470.2" width="16.0" height="9.0" class="part" />
+<text x="283.0" y="478.2" class="lblsm" >řezaná příčka</text>
+<rect x="368.0" y="470.2" width="16.0" height="9.0" class="partfire" />
+<text x="389.0" y="478.2" class="lblsm" >požárně dělicí</text>
+<rect x="479.0" y="470.2" width="16.0" height="9.0" class="beyond" />
+<text x="500.0" y="478.2" class="lblsm" >pohled za rovinou řezu</text>
+<line x1="40.0" y1="510.8" x2="2259.3" y2="510.8" class="frame" />
+<text x="40.0" y="534.8" class="ttl" >BUDOVA 1P — studie dispozice · F — CELÁ HALA S DOKEM</text>
+<text x="40.0" y="552.8" class="sub" >ŘEZ A–A · podélný, rovina z = 15,60 m od jižní stěny, pohled k severu</text>
+<text x="40.0" y="567.8" class="sub" >Pozemek: ul. Kouřimského, Pelhřimov — nová odbočka mezi Optokonem a Wehou</text>
+<text x="40.0" y="582.8" class="sub" >Generováno ze src/spec.js · 28. 12. 2026 · 18 × 56 m, rastr 7 m</text>
+<text x="40.0" y="597.8" class="warn" >NENÍ projektová dokumentace — nástroj na hledání poměrů ploch před zadáním projektantovi.</text>
+<text x="2259.3" y="500.8" class="sub" text-anchor="end">čelní dok: návěs zajede 2,2 m pod střechu, ložná plocha je v rovině s podlahou skladu</text>
+<rect x="1989.3" y="572.8" width="67.5" height="6.0" class="frame" />
+<rect x="2056.8" y="572.8" width="67.5" height="6.0" class="wall" />
+<rect x="2124.3" y="572.8" width="67.5" height="6.0" class="frame" />
+<rect x="2191.8" y="572.8" width="67.5" height="6.0" class="wall" />
+<text x="1989.3" y="589.8" class="dimt" >0</text>
+<text x="2259.3" y="589.8" class="dimt" text-anchor="end">10 m</text>
+</svg>
